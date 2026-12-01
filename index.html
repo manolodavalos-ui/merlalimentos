@@ -327,6 +327,7 @@ body.rc-con-sel #rcList{padding-bottom:130px}
 .pv-form{padding:12px 16px}.pv-form .dias{flex-wrap:wrap}.pv-cost summary{list-style:none;cursor:pointer;padding:0 4px}.pv-cost summary::-webkit-details-marker{display:none}
 .rcp-h{margin:12px 0 4px;font-size:.95rem}.rcp-h.neg{color:#DC2626}.rcp-h.amb{color:#92400E}
 .ac-ls{max-height:50vh;overflow:auto}.ac-row{padding:8px 0;border-bottom:1px solid var(--line,#D5DDE8)}.ac-row small{display:block;color:var(--muted)}.ac-p{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}.ac-in{width:80px;padding:6px;border:1px solid var(--line,#D5DDE8);border-radius:8px}
+.emp .cl-opt.off{opacity:.55}.emp .cl-opt-ic{font-weight:700;font-size:1.1rem}.tag-c.ok{background:#E8F5E3;color:#2F7A22}.bit-r{padding:8px 16px!important}.emp-f .dias{flex-wrap:wrap}.amb{color:#92400E}
 .pr-cob{padding:4px 12px 10px}.pr-cob .rt-k{background:#fff;border:1px solid var(--line,#D5DDE8)}.pr-cob .rt-k small{display:block;font-size:.72rem;color:var(--muted)}.pr-cob .rt-k.pos b{color:#2F7A22}.pr-cob .rt-k.amb b{color:#92400E}.pr-cob .rt-k.neg b{color:#DC2626}.pr-at .rc-main small{display:block}.pr-d{font-weight:600;color:#5b6461}.pr-d.ok{color:#2F7A22}.pr-d.prog{color:#a46b00}.pr-d.neg{color:var(--danger)}
 .pr-mas{display:block;margin:12px auto}.pr-pegar{text-align:center;margin:18px 16px 0;padding-top:12px;border-top:1px dashed var(--line)}.pr-pegar .lnk{display:inline-flex;align-items:center;gap:6px}.pr-pegar svg{width:16px;height:16px;stroke:currentColor}.pr-pegar small{display:block;color:var(--muted);margin-top:2px}
 .pr-aviso{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;display:flex;align-items:center;gap:10px;background:#1f2a24;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.pr-aviso span{flex:1;font-weight:600}.pr-aviso .btn{width:auto;margin:0;min-height:0;padding:8px 14px}.pr-x{background:none;border:0;color:#fff;font-size:1rem;padding:4px}
@@ -1746,7 +1747,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <p class="sub">Inicia sesión para continuar</p>
 
     <div class="roles">
-      <button class="role on" data-role="vendedor" type="button">Vendedor</button>
+      <button class="role on" data-role="vendedor" type="button">Equipo</button>
       <button class="role" data-role="admin" type="button">Administrador</button>
     </div>
 
@@ -2232,7 +2233,7 @@ if(!store.get('config')) store.set('config', {tienda:'Merkalimentos', dispositiv
   if(!c.numDispositivo) c.numDispositivo = parseInt((c.dispositivo.match(/(\d+)\s*$/)||[])[1] || '1', 10);
   store.set('config', c);
 })();
-const APP_VERSION = '0.82.0';
+const APP_VERSION = '0.83.0';
 
 /* ================= Íconos ================= */
 const I = {
@@ -2308,15 +2309,21 @@ const MENU = [
   {id:'config',       label:'Configuración'}
 ];
 const PERMISOS = {
-  admin:    MENU.filter(m=>m.id).map(m=>m.id),
-  vendedor: ['venta','preventa','cotizar','recibos','turno','articulos','catalogo','clientes','mapa','creditos','inventario','compras']
+  admin:     MENU.filter(m=>m.id).map(m=>m.id),
+  gerente:   MENU.filter(m=>m.id && !['config','empleados'].includes(m.id)).map(m=>m.id),
+  vendedor:  ['venta','preventa','cotizar','recibos','turno','articulos','catalogo','clientes','mapa','creditos','inventario','compras'],
+  preventa:  ['preventa','cotizar','recibos','catalogo','clientes','mapa','creditos'],
+  chofer:    ['turno','venta','preventa','recibos','mapa','clientes','creditos','inventario'],
+  encargado: ['turno','venta','cotizar','recibos','articulos','catalogo','clientes','creditos','inventario','tiendas'],
+  ayudante:  ['turno','venta','recibos','clientes'],
+  almacen:   ['inventario','compras','articulos']
 };
 const NECESITA_TURNO = ['venta'];
 
 let session = null;
 let current = 'turno';
 
-function puede(id){ return session && PERMISOS[session.rol].includes(id); }
+function puede(id){ return !!session && (PERMISOS[session.rol] || []).includes(id); }
 
 function renderMenu(){
   const el = document.getElementById('menu');
@@ -3392,9 +3399,9 @@ function bindCobro(){
   document.getElementById('payTransf').onclick = ()=> registrarVenta('Transferencia', total);
   document.getElementById('payCredito').onclick = ()=>{
     const c = ticket().cliente;
-    if(c && c.id) return autorizarCredito(abrirCredito);
+    if(c && c.id) return autorizar('credito', 'Venta a crédito', a=>{ autPend(a); autorizarCredito(abrirCredito); });
     confirmar({titulo:'La venta a crédito necesita un cliente', texto:'Selecciona o registra al cliente para poder dar seguimiento a la cobranza.', ok:'Elegir cliente',
-      alAceptar:()=> abrirSelectorCliente({alElegir:()=>{ if(ticket().cliente?.id) autorizarCredito(abrirCredito); }})});
+      alAceptar:()=> abrirSelectorCliente({alElegir:()=>{ if(ticket().cliente?.id) autorizar('credito', 'Venta a crédito', a=>{ autPend(a); autorizarCredito(abrirCredito); }); }})});
   };
 }
 
@@ -3469,7 +3476,7 @@ function registrarVenta(metodo, recibido, credito, opts = {}){
     if(orig && !anulado(orig)){
       cancelarRecibo(orig, {motivo:`Modificado: reemplazado por #${recibo.folio}`, silencioso:true});
       orig.modificadoPor = recibo.id; orig.modificadoFolio = recibo.folio; DB.guardarRecibo(orig);
-      recibo.reemplazaA = orig.id; recibo.reemplazaFolio = orig.folio;
+      recibo.reemplazaA = orig.id; recibo.reemplazaFolio = orig.folio; bitacora('Modificación de ticket', '#' + orig.folio, `${fmt(orig.total)} → #${recibo.folio} ${fmt(recibo.total)}`, autUsar());
       if(orig.pedido){ recibo.pedido = orig.pedido; const pe = DB.pedidos.find(x=> x.folio===orig.pedido && x.entregado); if(pe){ pe.entregado = {...pe.entregado, recibo:recibo.folio, total:recibo.total, metodo:recibo.metodo}; pe.sincronizado = false; DB.guardarPedido(pe); } }
       if(orig.origenRec && !recibo.origenRec) recibo.origenRec = orig.origenRec;
     } }
@@ -3871,7 +3878,7 @@ function formClienteHTML(c){
     <div class="gfield"><label for="fRef">Referencia</label><textarea id="fRef" rows="2" maxlength="200" placeholder="Ej. Portón verde, frente a la escuela">${esc(c.referencia||'')}</textarea></div>
     ${bloquePreciosEsp(c)}
     <button class="btn" id="fGuardar">${c.id ? 'Guardar cambios' : 'Guardar cliente'}</button>
-    ${c.id && session.rol==='admin' ? '<button class="btn danger" id="fEliminar">Eliminar cliente</button>' : ''}
+    ${c.id && esJefe() ? '<button class="btn danger" id="fEliminar">Eliminar cliente</button>' : ''}
   </div>`;
 }
 function leerFormCliente(){
@@ -3916,7 +3923,7 @@ function bindFormCliente(){
     const c = clientes().find(x=>x.id===cliSel); if(!c) return;
     confirmar({titulo:'Eliminar cliente', peligro:true, ok:'Eliminar',
       texto:`¿Eliminar a "${esc(c.nombre)}"? Sus ventas y pedidos anteriores se conservan.`,
-      alAceptar:()=>{ store.set('clientes', clientes().filter(x=>x.id!==c.id)); cliVista='lista'; cliSel=null; renderClientes(); toast('Cliente eliminado'); }});
+      alAceptar:()=>{ store.set('clientes', clientes().filter(x=>x.id!==c.id)); bitacora('Cliente eliminado', c.tienda || c.nombre); cliVista='lista'; cliSel=null; renderClientes(); toast('Cliente eliminado'); }});
   };
 }
 function guardarClienteForm(){
@@ -4537,7 +4544,7 @@ function bindProgramar(){
       fecha:new Date().toISOString(), fechaEntrega, horario:document.getElementById('pHorario').value,
       comentario:document.getElementById('pCom').value.trim(),
       cliente:t.cliente, lineas:congelarLineas(t.lineas), devoluciones:t.devoluciones||[], total:totalTicket(t), estado:'Programado',
-      turno:turno?.folio || null, dispositivo:turno?.dispositivo || store.get('config').dispositivo || '', usuario:session.usuario, vendedor:session.nombre,
+      turno:turno?.folio || null, dispositivo:turno?.dispositivo || store.get('config').dispositivo || '', usuario:session.usuario, vendedor:session.nombre, rol:session.rol,
       ticketNombre:t.nombre || null, sincronizado:false, ...(t.origenRec ? {origenRec:t.origenRec} : {}), ...(valeAplicado(t) ? {vale:{cod:t.vale.cod, monto:valeAplicado(t)}} : {})
     };
     if(!t.origenRec) gpsEvento(pedido, p=> DB.guardarPedido(p));
@@ -4681,7 +4688,7 @@ function cancelarPedidoProg(id){
     if(dev && dev.checked) moverDevoluciones(p.devoluciones, -1, 'Cancelación #' + p.folio);
     p.estado = 'Cancelado'; p.cancelado = {fecha:new Date().toISOString(), usuario:session.nombre, motivo, nota, devolucionQuitada: !!(dev && dev.checked)}; p.sincronizado = false;
     pushPedidoNube(p);
-    DB.guardarPedido(p); bg.remove(); toast(`Venta #${p.folio} cancelada`); renderVenta();
+    DB.guardarPedido(p); bg.remove(); bitacora('Cancelación de venta programada', '#' + p.folio, fmt(p.total)); toast(`Venta #${p.folio} cancelada`); renderVenta();
   };
 }
 
@@ -4848,7 +4855,7 @@ function viewRelacion(){
     Object.entries(grupos).sort((a,b)=> b[1].filter(x=> x.falta>0).length - a[1].filter(x=> x.falta>0).length || a[0].localeCompare(b[0],'es')).forEach(([pv, xs])=>{
       const fl = xs.filter(x=> x.falta > 0), costo = sumar(fl, x=> x.falta * (Number(x.a?.costo)||0));
       filas += `<div class="rl-prov"><div class="rl-ph"><span><b>${esc(pv)}</b><small>${fl.length ? `${fl.length} ${fl.length===1?'faltante':'faltantes'}${costo ? ' · aprox. ' + fmt(costo) : ''}` : 'Todo alcanza ✓'}</small></span>
-        ${fl.length && pv!=='Sin proveedor' && session.rol==='admin' ? `<button class="btn ghost rl-oc" data-prov="${esc(pv)}">Crear orden de compra</button>` : ''}</div>`;
+        ${fl.length && pv!=='Sin proveedor' && esJefe() ? `<button class="btn ghost rl-oc" data-prov="${esc(pv)}">Crear orden de compra</button>` : ''}</div>`;
       xs.forEach(x=>{ filas += `<div class="rl-row${x.falta > 0 ? ' falta' : ''}" data-pid="${x.pid}" data-nox="1">
         <span class="rl-t"><b>${esc(x.nombre)}</b><small>pedidos ${fmtCant(x.pid, x.cant)}${x.ent > 0 ? ` · pendiente ${fmtCant(x.pid, x.pend)}` : ''} · hay ${fmtCant(x.pid, x.hay)}</small></span>
         <span class="rl-q">${x.falta > 0 ? `<b class="neg">${fmtCant(x.pid, x.falta)}</b><i class="tag-c">comprar</i>` : `<i class="tag-v">alcanza</i>`}</span></div>`; });
@@ -4859,7 +4866,7 @@ function viewRelacion(){
   } else {
     const ver = relSoloFalta ? faltan : R.ls;
     const fl = ver.filter(x=> x.falta > 0), resto = ver.filter(x=> !(x.falta > 0));
-    if(fl.length) filas += `<div class="rc-day rl-dfalta"><span>⚠ Faltantes (${fl.length})</span>${session.rol==='admin' ? `<button class="lnk" id="rlIrOC">Orden de compra ›</button>` : ''}</div>` + fl.map(x=> filaProducto(x, M)).join('');
+    if(fl.length) filas += `<div class="rc-day rl-dfalta"><span>⚠ Faltantes (${fl.length})</span>${esJefe() ? `<button class="lnk" id="rlIrOC">Orden de compra ›</button>` : ''}</div>` + fl.map(x=> filaProducto(x, M)).join('');
     const orden = [...resto.filter(x=> !M['p:'+x.pid]), ...resto.filter(x=> M['p:'+x.pid])];
     let sec = '', yaMarc = false;
     orden.forEach(x=>{
@@ -5265,13 +5272,13 @@ function renderHeader(){
       : current==='recibos' && reciboSel ? (reciboVista==='descuento' ? 'Descuento por pedido incompleto' : 'Recibo')
       : enCli ? ({crear:'Crear cliente', lista:'Clientes guardados', editar:'Editar cliente', ficha:'Cliente'})[cliVista]
       : enProv ? 'Proveedor' : (m ? m.label : '');
-    pill.classList.toggle('hidden', ['recibos','clientes','config','articulos','catalogo','mapa','geocerca','creditos','inventario','informes','compras','proveedores'].includes(current));
+    pill.classList.toggle('hidden', ['recibos','clientes','config','articulos','catalogo','mapa','geocerca','creditos','inventario','informes','compras','proveedores','empleados'].includes(current));
     acts.innerHTML = current==='clientes' && (cliVista==='crear'||cliVista==='editar') ? '<button class="head-txt" id="hCliGuardar">GUARDAR</button>'
                    : current==='clientes' && cliVista==='lista' ? `<button class="icon-btn" id="hCliNuevo" aria-label="Crear cliente">${svg('userAdd')}</button>` : '';
     const hg = document.getElementById('hCliGuardar'); if(hg) hg.onclick = guardarClienteForm;
     const hn = document.getElementById('hCliNuevo'); if(hn) hn.onclick = ()=>{ cliVista='crear'; cliSel=null; renderClientes(); };
     if(enArt){ acts.innerHTML = '<button class="head-txt" id="hArtGuardar">GUARDAR</button>'; document.getElementById('hArtGuardar').onclick = guardarArticulo; }
-    else if(current==='articulos' && artVista==='lista' && session.rol==='admin'){ acts.innerHTML = `<button class="icon-btn" id="hArtMenu" aria-label="Más opciones">${svg('more')}</button>`; document.getElementById('hArtMenu').onclick = menuArticulos; }
+    else if(current==='articulos' && artVista==='lista' && esJefe()){ acts.innerHTML = `<button class="icon-btn" id="hArtMenu" aria-label="Más opciones">${svg('more')}</button>`; document.getElementById('hArtMenu').onclick = menuArticulos; }
     if(current==='recibos' && reciboSel && reciboVista==='detalle'){
       const r = DB.recibos.find(x=>x.id===reciboSel);
       if(r && !anulado(r)){ acts.innerHTML = `<button class="icon-btn" id="hRecMenu" aria-label="Opciones del recibo">${svg('more')}</button>`; document.getElementById('hRecMenu').onclick = ()=> menuRecibo(r); }
@@ -5311,7 +5318,7 @@ function abrirMas(){
 /* ================= Recibos ================= */
 let reciboSel = null, reciboQ = '';
 /* Control de cambios: una entrada por versión publicada (más reciente al final) */
-const NOVEDADES = [{"v": "0.17", "f": "2026-10-31", "t": "Primera versión publicada: app web instalable que funciona sin internet"}, {"v": "0.18", "f": "2026-10-31", "t": "Cotizar con PDF para compartir y mejoras al permiso de ubicación"}, {"v": "0.19", "f": "2026-10-31", "t": "Cajón de dinero, gestión de tesorería y descuento por pedido incompleto con versión 2 imprimible"}, {"v": "0.20", "f": "2026-10-31", "t": "Configuración de impresoras (TicketPrinter, RawBT, navegador) e impresión al cobrar"}, {"v": "0.21", "f": "2026-10-31", "t": "Sección Artículos con alta y edición de productos, imagen, identificador, código de barras y precios con descuento"}, {"v": "0.21.1", "f": "2026-10-31", "t": "Precio visible en las fotos de Venta, Preventa y Cotizar"}, {"v": "0.22", "f": "2026-10-31", "t": "Catálogo para mostrar productos con foto ampliada al doble toque"}, {"v": "0.23", "f": "2026-10-31", "t": "Promociones por volumen y por paquete, aplicadas en el ticket y en el resumen del turno"}, {"v": "0.24", "f": "2026-10-31", "t": "Ahorro por promociones en el ticket y venta a crédito con cliente obligatorio, fecha de pago y deuda acumulada"}, {"v": "0.25", "f": "2026-10-31", "t": "Cotizar con inicio e historial de cotizaciones realizadas (referencias, reenviar, usar como base, eliminar)"}, {"v": "0.26", "f": "2026-10-31", "t": "Descuentos generan una nueva versión del recibo (la anterior queda cancelada) y opción de cancelar ticket completo"}, {"v": "0.27", "f": "2026-10-31", "t": "Mapa de clientes del día con pines azules (por atender) y verdes (atendidos)"}, {"v": "0.27.1", "f": "2026-10-31", "t": "El mapa queda debajo del menú lateral"}, {"v": "0.28", "f": "2026-10-31", "t": "Créditos y cobranza"}, {"v": "0.28.1", "f": "2026-10-31", "t": "Elegir dispositivo (TPV1/TPV2) y corregir folios del turno"}, {"v": "0.29", "f": "2026-11-01", "t": "Inventario (almacén y camioneta), compras, conteos y liquidación"}, {"v": "0.30", "f": "2026-11-01", "t": "Informes con calendario, comparación, productos, proveedores, clientes y año"}, {"v": "0.30.1", "f": "2026-11-01", "t": "Proveedores asignados y productos en revisión"}, {"v": "0.30.2", "f": "2026-11-01", "t": "Costos de compra (solo donde no había)"}, {"v": "0.31", "f": "2026-11-01", "t": "Devoluciones de clientes en el ticket y entrega al proveedor"}, {"v": "0.32", "f": "2026-11-01", "t": "Cliente consentido (catálogo en línea), precios especiales y pedidos recibidos"}, {"v": "0.32.1", "f": "2026-11-01", "t": "Ajustes de Cliente consentido, pedidos recibidos en Preventa y pegar pedido"}, {"v": "0.33", "f": "2026-11-01", "t": "Varias impresoras, Bluetooth directo (Web Serial), modo gráfico, tablas de caracteres y cajón"}, {"v": "0.34", "f": "2026-11-01", "t": "Compras y gastos (productos, insumos, operación, personales) y cuentas por pagar"}, {"v": "0.34.1", "f": "2026-11-02", "t": "Respaldo, restauración y borrar datos de prueba"}, {"v": "0.34.2", "f": "2026-11-02", "t": "Agregar existencia y fijar lo contado desde cada producto"}, {"v": "0.34.3", "f": "2026-11-02", "t": "Ajuste de inventario por producto y deshacer movimientos"}, {"v": "0.34.4", "f": "2026-11-02", "t": "Nombre de la tienda en el ticket"}, {"v": "0.34.5", "f": "2026-11-02", "t": "Efectivo teórico de ventas en el turno"}, {"v": "0.34.6", "f": "2026-11-02", "t": "Canal foodservice (FS) en clientes"}, {"v": "0.34.7", "f": "2026-11-02", "t": "Total de productos, devoluciones y total a pagar en el ticket"}, {"v": "0.35", "f": "2026-11-03", "t": "Turno abierto y consultar turnos anteriores con calendario"}, {"v": "0.35.1", "f": "2026-11-03", "t": "Promoción por volumen en productos por kilo"}, {"v": "0.35.2", "f": "2026-11-03", "t": "El teclado de peso ignora el toque con el que se abre"}, {"v": "0.35.3", "f": "2026-11-03", "t": "Sin recarga al jalar la pantalla; botón Actualizar en el menú"}, {"v": "0.36", "f": "2026-11-03", "t": "Nuevo diseño del ticket y nombre corto por producto"}, {"v": "0.37", "f": "2026-11-04", "t": "Compras por proveedor, regalos, costo promedio, bonificación y orden de compra"}, {"v": "0.37.1", "f": "2026-11-04", "t": "Regalos de la promoción en su propia sección"}, {"v": "0.37.2", "f": "2026-11-04", "t": "Pie de compras más legible"}, {"v": "0.38", "f": "2026-11-04", "t": "Compras tipo ticket Sigma (lista, volumen negociado, regalos, devolución)"}, {"v": "0.38.1", "f": "2026-11-05", "t": "Tickets del cliente y búsqueda de recibos por cliente"}, {"v": "0.38.2", "f": "2026-11-06", "t": "Nombres cortos en tickets del sistema y compartir ticket"}, {"v": "0.38.3", "f": "2026-11-07", "t": "Corrige altura de los días en Mapa de clientes"}, {"v": "0.39", "f": "2026-11-07", "t": "Nube Firebase - catálogo en vivo y pedidos automáticos"}, {"v": "0.39.1", "f": "2026-11-07", "t": "Actualizar ahora reintenta la conexión de pedidos"}, {"v": "0.39.2", "f": "2026-11-07", "t": "Reintento automático de pedidos en línea"}, {"v": "0.40", "f": "2026-11-07", "t": "Editar/cancelar ventas programadas y productos a entregar por día"}, {"v": "0.41", "f": "2026-11-07", "t": "Carga de camioneta por día con pedidos y extra de venta en ruta"}, {"v": "", "f": "2026-11-07", "t": "Cliente consentido: 3 productos por renglón en celular"}, {"v": "0.41.1", "f": "2026-11-07", "t": "Abrir mensajes con WhatsApp Business"}, {"v": "0.41.2", "f": "2026-11-07", "t": "Filtro por día al elegir cliente para enviar catálogo"}, {"v": "0.42", "f": "2026-11-07", "t": "Enviar catálogo en serie a los clientes de un día"}, {"v": "", "f": "2026-11-08", "t": "Cliente consentido: vista previa con imagen para WhatsApp"}, {"v": "0.42.1", "f": "2026-11-09", "t": "Actualizar GPS en selector de cliente y aviso de venta programada"}, {"v": "0.42.2", "f": "2026-11-09", "t": "Aviso de sin existencia indica camioneta/almacén"}, {"v": "0.43", "f": "2026-11-09", "t": "Entregar y cobrar ventas programadas"}, {"v": "0.44", "f": "2026-11-09", "t": "Visitas sin compra con motivo e informe de visitas"}, {"v": "0.44.1", "f": "2026-11-09", "t": "El mapa cuenta visitas sin compra como atendidas"}, {"v": "0.44.2", "f": "2026-11-09", "t": "Mapa reconoce ventas a clientes duplicados"}, {"v": "0.45", "f": "2026-11-09", "t": "Seguimiento del pedido para el cliente y confirmación por WhatsApp"}, {"v": "0.45.1", "f": "2026-11-09", "t": "Barra de estado del pedido y En reparto al abrir turno"}, {"v": "0.45.2", "f": "2026-11-09", "t": "Aviso al cliente con detalle del pedido e imagen del ticket"}, {"v": "", "f": "2026-11-09", "t": "Cliente consentido: Mis pedidos con barra de estado"}, {"v": "", "f": "2026-11-10", "t": "Cliente consentido: botón Mis pedidos siempre visible"}, {"v": "0.46", "f": "2026-11-10", "t": "Historial de pedidos del cliente en la nube (visible desde cualquier equipo)"}, {"v": "0.46.1", "f": "2026-11-10", "t": "Desglose por entrega en productos por kilo"}, {"v": "0.46.2", "f": "2026-11-10", "t": "Programar ventas sin turno abierto"}, {"v": "0.47", "f": "2026-11-10", "t": "Por entregar en inventario con faltantes por proveedor y orden de compra"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: cerrar ventanas, salir, volver al catálogo, botón atrás y sin recarga al jalar"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: botón Cancelar pedido en curso"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: correcciones de navegación (salir tras recargar, barra al enviar, confirmación propia al vaciar)"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: Salir abre WhatsApp y deja pantalla de despedida"}, {"v": "0.47.1", "f": "2026-11-14", "t": "Mostrar u ocultar productos en el catálogo de clientes; lácteos regionales con 5 productos"}, {"v": "0.47.2", "f": "2026-11-14", "t": "Corrige casilla Venta en ruta en editar cliente"}, {"v": "0.48.0", "f": "2026-11-14", "t": "Al cerrar turno, reprogramar entregas pendientes y avisar al cliente"}, {"v": "0.48.1", "f": "2026-11-16", "t": "Productos a entregar cuenta todos los pedidos del día, con entregado y pendiente"}, {"v": "0.48.2", "f": "2026-11-16", "t": "Atrás desde la venta programada abierta en el selector regresa al selector"}, {"v": "0.49.0", "f": "2026-11-16", "t": "Botón Atrás del teléfono y filtro por día en Seleccionar cliente"}, {"v": "0.49.1", "f": "2026-11-16", "t": "Filtro estándar por día (Todos, Lun…Dom, FS) en todas las pantallas para elegir clientes"}, {"v": "0.49.2", "f": "2026-11-16", "t": "Seleccionar cliente abre siempre en Todos por cercanía GPS"}, {"v": "0.49.3", "f": "2026-11-16", "t": "Seleccionar cliente marca 'Visitado hoy · compró', resumen de visitas del día y clientes de otros días con pedido"}, {"v": "0.49.4", "f": "2026-11-16", "t": "Entregar y cobrar al editar una venta programada"}, {"v": "0.50.0", "f": "2026-11-16", "t": "Informes · Compra ≥ (clientes por semana con promedio de compra mínimo)"}, {"v": "0.50.1", "f": "2026-11-16", "t": "Una etiqueta por venta programada en el selector; aviso de reprogramación al cambiar la fecha manualmente"}, {"v": "0.50.2", "f": "2026-11-17", "t": "Informes · tarjeta de cobranza del periodo"}, {"v": "0.50.3", "f": "2026-11-17", "t": "Agregar productos del catálogo al editar o entregar una venta programada"}, {"v": "0.51.0", "f": "2026-11-23", "t": "Cambiar forma de pago de un recibo (incluye crédito y saldo del cliente)"}, {"v": "0.51.1", "f": "2026-11-23", "t": "Estado de cuenta en formato de ticket (imagen e impresión)"}, {"v": "0.52.0", "f": "2026-11-23", "t": "Ficha informativa del cliente (desde Clientes y desde Venta) y días de visita en la barra del cliente"}, {"v": "0.52.1", "f": "2026-11-23", "t": "Botones − / + en el ticket y cantidad en kg editable"}, {"v": "0.52.2", "f": "2026-11-23", "t": "Ahorro por precio especial en tickets"}, {"v": "0.53.0", "f": "2026-11-23", "t": "Ventas programadas por día (filtros, estados, calendario) y tarjetas nuevas"}, {"v": "0.54.0", "f": "2026-11-25", "t": "Productos a entregar · semana pendiente, vista por cliente, lista para cargar, barras de avance y compartir como ticket"}, {"v": "0.54.1", "f": "2026-11-25", "t": "Reprogramar ventas atrasadas en grupo e ícono de cliente agregado"}, {"v": "0.55.0", "f": "2026-11-25", "t": "Seleccionar varios recibos e imprimir su suma"}, {"v": "0.55.1", "f": "2026-11-25", "t": "Productos a entregar · marcar con presión larga, día de entrega y mapa por cliente, sin barra"}, {"v": "0.55.2", "f": "2026-11-25", "t": "Días de visita del cliente en Productos a entregar"}, {"v": "0.55.3", "f": "2026-11-25", "t": "Al editar venta programada, Programar entrega a la izquierda y Entregar y cobrar a la derecha"}, {"v": "0.55.4", "f": "2026-11-25", "t": "Días de visita con el mismo formato que Clientes"}, {"v": "0.56.0", "f": "2026-11-25", "t": "Pedidos recibidos rediseñado (pestañas, tarjetas con acciones, seguimiento, aviso con Ver)"}, {"v": "0.56.1", "f": "2026-11-25", "t": "Pedidos recibidos · filtro por fecha de llegada y por día de visita"}, {"v": "0.57.0", "f": "2026-11-25", "t": "Modificar ticket desde Recibos (cancela y reemplaza el original)"}, {"v": "0.57.1", "f": "2026-11-25", "t": "Enviar recibo por WhatsApp directo al cliente"}, {"v": "0.57.2", "f": "2026-11-25", "t": "Recibo por WhatsApp con imagen del ticket y estado de cuenta si es crédito"}, {"v": "0.58.0", "f": "2026-11-25", "t": "Catálogo solo productos; Enviar catálogo en Clientes; Publicar en Artículos ⋮ y Configuración → Nube"}, {"v": "0.59.0", "f": "2026-11-25", "t": "Método de pago Transferencia con solicitud de comprobante y datos bancarios locales"}, {"v": "0.59.1", "f": "2026-11-25", "t": "Número de tarjeta fácil de copiar en el mensaje de transferencia"}, {"v": "0.59.2", "f": "2026-11-25", "t": "Historial de envíos del catálogo por cliente (incluido en el respaldo)"}, {"v": "0.60.0", "f": "2026-11-25", "t": "Novedades dentro de la app (Configuración → Novedades) y aviso de lo nuevo después de cada actualización"}, {"v": "0.61.0", "f": "2026-11-26", "t": "Mapa de clientes ahora es Control de ruta: pines más pequeños, botón Pendientes, entregas programadas en el mapa (aunque el cliente sea de otro día), colores por estado, avance del día, botón Siguiente y registrar No compró desde el mapa"}, {"v": "0.62.0", "f": "2026-11-26", "t": "Control de ruta: visitas hechas al día siguiente cuentan para el día original, pendientes de ayer pasan a hoy, ruta sugerida con Google Maps, marca de saldo, clientes fuera de ruta y no visitados al cerrar turno"}, {"v": "0.63.0", "f": "2026-11-26", "t": "Artículos ahora es Productos con ficha del producto (Editar desde la ficha), utilidad sugerida por producto (15, 18, 20, 25 %) y sección Precios sugeridos al final del ticket, por pieza en paquetes"}, {"v": "0.63.1", "f": "2026-11-26", "t": "Precios sugeridos del ticket se calculan con el precio de venta normal (sin precio especial ni promoción)"}, {"v": "0.63.2", "f": "2026-11-26", "t": "Precio sugerido automático: 20 % en productos de menos de $30 y 18 % de $30 en adelante (se puede elegir otro por producto)"}, {"v": "0.64.0", "f": "2026-11-26", "t": "Geocerca (solo administrador): ubicación GPS en cada venta, pedido, entrega, abono y visita; radio por cliente, cumplimiento de ruta, % en sitio, línea de tiempo con huecos, alertas y corrección de ubicación"}, {"v": "0.65.0", "f": "2026-11-26", "t": "Cliente consentido: instalable como app, aviso del día de visita, precio sugerido al agrandar, enlace propio para encargado o familiar (máx. 3 personas) con quitar acceso, pedidos con quién lo hizo y unir pedidos del mismo día"}, {"v": "0.66.0", "f": "2026-11-26", "t": "Vales de descuento: sorteo semanal ($500 + sobrante, $5 a $20, 3 a 1 para clientes sin la app), vale con QR en el ticket, se activa en el catálogo y se descuenta solo en la siguiente compra (mínimo $200, vigencia 14 días)"}, {"v": "0.66.1", "f": "2026-11-27", "t": "Productos a entregar muestra lo pendiente igual que la lista y lo entregado aparte; envío de catálogo en serie pregunta si se envió antes de marcarlo; Créditos con filtro por día de visita"}, {"v": "0.67.0", "f": "2026-11-27", "t": "Devoluciones desde la app del cliente: productos con o sin devolución (marca por producto), política de 8 días de caducado o defecto, se cargan solas en el ticket al visitarlo; la app instalada del cliente se cierra sin regresar a WhatsApp"}, {"v": "0.67.1", "f": "2026-11-27", "t": "Códigos de vale sin letras que se confunden; catálogo 1.9: permisos de cámara, escanear vale con foto, pedido cancelado visible y versión en Configuración"}, {"v": "0.68.0", "f": "2026-11-27", "t": "Avisos al celular del cliente (catálogo 2.0): recordatorio a las 6 pm del día anterior a su visita, aviso automático cuando su pedido cambia de estado, aviso a un cliente desde su ficha y aviso general desde Configuración → Nube"}, {"v": "0.68.1", "f": "2026-11-27", "t": "Aviso predeterminado Haz tu pedido (con el día de su próxima visita) al enviar aviso a un cliente o a todos"}, {"v": "0.69.0", "f": "2026-11-27", "t": "Mensajes de clientes desde su app en Pedidos recibidos con Responder (la respuesta le llega como aviso y la ve en su app); catálogo 2.1: escribir por WhatsApp o por la app, versión en el menú y categorías siempre visibles en dos renglones"}, {"v": "0.69.1", "f": "2026-11-27", "t": "Catálogo 2.2: Salir con un solo botón; la app instalada se despide y se cierra sola sin cerrar la sesión"}, {"v": "0.70.0", "f": "2026-11-27", "t": "Nuevo ícono de la app Merkalimentos (tienda con palomita); el catálogo Cliente consentido conserva su ícono"}, {"v": "0.70.1", "f": "2026-11-27", "t": "Catálogo 2.3: nuevo ícono de la app del cliente (tendero con el nombre Merkalimentos)"}, {"v": "0.70.2", "f": "2026-11-27", "t": "Logos e íconos redibujados en alta calidad (vector); vista previa nueva al compartir el catálogo"}, {"v": "0.71.0", "f": "2026-11-28", "t": "Catálogo 3.0: nuevo diseño con los colores de Merkalimentos (azul acero, blanco y gris), logo del tendero con arco azul detrás"}, {"v": "0.71.1", "f": "2026-11-28", "t": "Íconos de las dos apps con el diseño nuevo: logos finales sobre fondo blanco con arco azul claro"}, {"v": "0.72.0", "f": "2026-11-28", "t": "Nuevo diseño de la app de ventas con los colores de Merkalimentos (azul acero, blanco y gris), encabezado claro y logo en el acceso y el menú"}, {"v": "0.72.1", "f": "2026-11-28", "t": "Íconos con nombre nuevo para que el celular detecte el cambio y los actualice"}, {"v": "0.72.2", "f": "2026-11-28", "t": "Corrige que no apareciera Instalar app: el manifiesto y los íconos siempre se toman de internet"}, {"v": "0.73.0", "f": "2026-11-28", "t": "Configuración → Instalar la app en este celular: botón Instalar cuando el celular lo permite, pasos según el navegador y revisión técnica"}, {"v": "0.74.0", "f": "2026-11-28", "t": "Más contraste en las dos apps: fondo azul grisáceo, tarjetas blancas con sombra, botones y filtros en azul claro; catálogo 3.3"}, {"v": "0.75.0", "f": "2026-11-28", "t": "Colores de apoyo con significado fijo: verde del logo para lo bueno (entregado, cobrado), ámbar para promociones, vales y pendientes, rojo solo para adeudos y errores; catálogo 3.4"}, {"v": "0.76.0", "f": "2026-11-28", "t": "Logo nuevo en el ticket (impreso, imagen para WhatsApp y ventana de impresión; se puede apagar en Datos del ticket) y en los PDF de cotización, orden de compra y estado de cuenta, con los colores nuevos"}, {"v": "0.77.0", "f": "2026-11-28", "t": "Catálogo Foodservice: cada producto indica si va en Tiendas, Tiendas y FS o Solo Foodservice; los clientes FS ven su catálogo por defecto y pueden cambiar al de tiendita. Se marcaron los productos de la lista; quesillo cremoso 500 g, quesillo blanco 1 kg y quesillo cremoso 1 kg quedan solo para FS"}, {"v": "0.78.0", "f": "2026-11-28", "t": "Pídenos un producto: los clientes mandan foto y datos de productos que quieren que les surtas; llegan a Pedidos recibidos agrupados por producto con Revisando, Lo conseguimos y No disponible (con aviso al cliente). Encabezado del ticket visible en el tema nuevo"}, {"v": "0.78.1", "f": "2026-11-28", "t": "Catálogo 3.7: en iPhone, Agregar a inicio conserva el catálogo del cliente; si la app abre sin cliente, se vincula pegando la liga"}, {"v": "0.78.2", "f": "2026-12-01", "t": "Pedidos recibidos: un pedido pasado a un ticket que no se terminó ya no queda atorado; muestra si sigue en un ticket abierto (con botón para abrirlo) o permite regresarlo a Nuevos para reprogramarlo. Corrige el texto Atendido por [object Object]"}, {"v": "0.78.3", "f": "2026-12-01", "t": "Vales: el vale activo del cliente ahora se aplica solo también en pedidos que llegan de su app, al entregar una venta programada y al editarla (antes solo al elegir al cliente a mano)"}, {"v": "0.78.4", "f": "2026-12-01", "t": "Vales en pausa: no se sortean ni se imprimen vales nuevos en ningún celular mientras se define la nueva forma de asignarlos; los vales ya activos se siguen descontando"}, {"v": "0.79.0", "f": "2026-12-01", "t": "Vales a mano: al cobrar, el administrador toca Agregar vale y elige $10, $15 o $20 (compra mínima $200); se ve el saldo disponible de la semana ($500, lo que no se usa pasa a la siguiente) y el vale se imprime en el ticket con su QR"}, {"v": "0.80.0", "f": "2026-12-01", "t": "Informes → Visitas: cumplimiento de ruta (en su día, al día siguiente y sin visitar, por día y por cliente). Pedidos recibidos → Atendidos: resumen Cobrado / Por cobrar (crédito y por entregar) / Sin venta. Geocerca en la nube: el administrador ve en vivo los registros de todos los celulares"}, {"v": "0.80.1", "f": "2026-12-01", "t": "Clientes: se unió el duplicado de Abarrotes Azucena (Sonia García); su venta pasó al cliente que se queda y su liga del catálogo sigue funcionando"}, {"v": "0.80.2", "f": "2026-12-01", "t": "Corrige botones gigantes con ícono (Estado de cuenta y otras ventanas): los íconos dentro de los botones tienen tamaño fijo"}, {"v": "0.81.0", "f": "2026-12-01", "t": "Recibos: Asignar cliente a una venta hecha sin cliente (solo administrador). Conserva folio, precios y forma de pago; la venta cuenta en el historial del cliente, informes, ruta y geocerca"}, {"v": "0.82.0", "f": "2026-12-01", "t": "Proveedores: ficha (contacto, días de pedido y entrega, mínimo, crédito), pedido sugerido con orden de compra, aviso del día de pedido y de pagos por vencer, por pagar con notas de crédito, historial de costos y evaluación (surtido, tiempos, margen, inventario). Al recibir una orden se comparan faltantes, sobrantes y precios; si un producto sube de costo se sugiere el nuevo precio de venta"}];
+const NOVEDADES = [{"v": "0.17", "f": "2026-10-31", "t": "Primera versión publicada: app web instalable que funciona sin internet"}, {"v": "0.18", "f": "2026-10-31", "t": "Cotizar con PDF para compartir y mejoras al permiso de ubicación"}, {"v": "0.19", "f": "2026-10-31", "t": "Cajón de dinero, gestión de tesorería y descuento por pedido incompleto con versión 2 imprimible"}, {"v": "0.20", "f": "2026-10-31", "t": "Configuración de impresoras (TicketPrinter, RawBT, navegador) e impresión al cobrar"}, {"v": "0.21", "f": "2026-10-31", "t": "Sección Artículos con alta y edición de productos, imagen, identificador, código de barras y precios con descuento"}, {"v": "0.21.1", "f": "2026-10-31", "t": "Precio visible en las fotos de Venta, Preventa y Cotizar"}, {"v": "0.22", "f": "2026-10-31", "t": "Catálogo para mostrar productos con foto ampliada al doble toque"}, {"v": "0.23", "f": "2026-10-31", "t": "Promociones por volumen y por paquete, aplicadas en el ticket y en el resumen del turno"}, {"v": "0.24", "f": "2026-10-31", "t": "Ahorro por promociones en el ticket y venta a crédito con cliente obligatorio, fecha de pago y deuda acumulada"}, {"v": "0.25", "f": "2026-10-31", "t": "Cotizar con inicio e historial de cotizaciones realizadas (referencias, reenviar, usar como base, eliminar)"}, {"v": "0.26", "f": "2026-10-31", "t": "Descuentos generan una nueva versión del recibo (la anterior queda cancelada) y opción de cancelar ticket completo"}, {"v": "0.27", "f": "2026-10-31", "t": "Mapa de clientes del día con pines azules (por atender) y verdes (atendidos)"}, {"v": "0.27.1", "f": "2026-10-31", "t": "El mapa queda debajo del menú lateral"}, {"v": "0.28", "f": "2026-10-31", "t": "Créditos y cobranza"}, {"v": "0.28.1", "f": "2026-10-31", "t": "Elegir dispositivo (TPV1/TPV2) y corregir folios del turno"}, {"v": "0.29", "f": "2026-11-01", "t": "Inventario (almacén y camioneta), compras, conteos y liquidación"}, {"v": "0.30", "f": "2026-11-01", "t": "Informes con calendario, comparación, productos, proveedores, clientes y año"}, {"v": "0.30.1", "f": "2026-11-01", "t": "Proveedores asignados y productos en revisión"}, {"v": "0.30.2", "f": "2026-11-01", "t": "Costos de compra (solo donde no había)"}, {"v": "0.31", "f": "2026-11-01", "t": "Devoluciones de clientes en el ticket y entrega al proveedor"}, {"v": "0.32", "f": "2026-11-01", "t": "Cliente consentido (catálogo en línea), precios especiales y pedidos recibidos"}, {"v": "0.32.1", "f": "2026-11-01", "t": "Ajustes de Cliente consentido, pedidos recibidos en Preventa y pegar pedido"}, {"v": "0.33", "f": "2026-11-01", "t": "Varias impresoras, Bluetooth directo (Web Serial), modo gráfico, tablas de caracteres y cajón"}, {"v": "0.34", "f": "2026-11-01", "t": "Compras y gastos (productos, insumos, operación, personales) y cuentas por pagar"}, {"v": "0.34.1", "f": "2026-11-02", "t": "Respaldo, restauración y borrar datos de prueba"}, {"v": "0.34.2", "f": "2026-11-02", "t": "Agregar existencia y fijar lo contado desde cada producto"}, {"v": "0.34.3", "f": "2026-11-02", "t": "Ajuste de inventario por producto y deshacer movimientos"}, {"v": "0.34.4", "f": "2026-11-02", "t": "Nombre de la tienda en el ticket"}, {"v": "0.34.5", "f": "2026-11-02", "t": "Efectivo teórico de ventas en el turno"}, {"v": "0.34.6", "f": "2026-11-02", "t": "Canal foodservice (FS) en clientes"}, {"v": "0.34.7", "f": "2026-11-02", "t": "Total de productos, devoluciones y total a pagar en el ticket"}, {"v": "0.35", "f": "2026-11-03", "t": "Turno abierto y consultar turnos anteriores con calendario"}, {"v": "0.35.1", "f": "2026-11-03", "t": "Promoción por volumen en productos por kilo"}, {"v": "0.35.2", "f": "2026-11-03", "t": "El teclado de peso ignora el toque con el que se abre"}, {"v": "0.35.3", "f": "2026-11-03", "t": "Sin recarga al jalar la pantalla; botón Actualizar en el menú"}, {"v": "0.36", "f": "2026-11-03", "t": "Nuevo diseño del ticket y nombre corto por producto"}, {"v": "0.37", "f": "2026-11-04", "t": "Compras por proveedor, regalos, costo promedio, bonificación y orden de compra"}, {"v": "0.37.1", "f": "2026-11-04", "t": "Regalos de la promoción en su propia sección"}, {"v": "0.37.2", "f": "2026-11-04", "t": "Pie de compras más legible"}, {"v": "0.38", "f": "2026-11-04", "t": "Compras tipo ticket Sigma (lista, volumen negociado, regalos, devolución)"}, {"v": "0.38.1", "f": "2026-11-05", "t": "Tickets del cliente y búsqueda de recibos por cliente"}, {"v": "0.38.2", "f": "2026-11-06", "t": "Nombres cortos en tickets del sistema y compartir ticket"}, {"v": "0.38.3", "f": "2026-11-07", "t": "Corrige altura de los días en Mapa de clientes"}, {"v": "0.39", "f": "2026-11-07", "t": "Nube Firebase - catálogo en vivo y pedidos automáticos"}, {"v": "0.39.1", "f": "2026-11-07", "t": "Actualizar ahora reintenta la conexión de pedidos"}, {"v": "0.39.2", "f": "2026-11-07", "t": "Reintento automático de pedidos en línea"}, {"v": "0.40", "f": "2026-11-07", "t": "Editar/cancelar ventas programadas y productos a entregar por día"}, {"v": "0.41", "f": "2026-11-07", "t": "Carga de camioneta por día con pedidos y extra de venta en ruta"}, {"v": "", "f": "2026-11-07", "t": "Cliente consentido: 3 productos por renglón en celular"}, {"v": "0.41.1", "f": "2026-11-07", "t": "Abrir mensajes con WhatsApp Business"}, {"v": "0.41.2", "f": "2026-11-07", "t": "Filtro por día al elegir cliente para enviar catálogo"}, {"v": "0.42", "f": "2026-11-07", "t": "Enviar catálogo en serie a los clientes de un día"}, {"v": "", "f": "2026-11-08", "t": "Cliente consentido: vista previa con imagen para WhatsApp"}, {"v": "0.42.1", "f": "2026-11-09", "t": "Actualizar GPS en selector de cliente y aviso de venta programada"}, {"v": "0.42.2", "f": "2026-11-09", "t": "Aviso de sin existencia indica camioneta/almacén"}, {"v": "0.43", "f": "2026-11-09", "t": "Entregar y cobrar ventas programadas"}, {"v": "0.44", "f": "2026-11-09", "t": "Visitas sin compra con motivo e informe de visitas"}, {"v": "0.44.1", "f": "2026-11-09", "t": "El mapa cuenta visitas sin compra como atendidas"}, {"v": "0.44.2", "f": "2026-11-09", "t": "Mapa reconoce ventas a clientes duplicados"}, {"v": "0.45", "f": "2026-11-09", "t": "Seguimiento del pedido para el cliente y confirmación por WhatsApp"}, {"v": "0.45.1", "f": "2026-11-09", "t": "Barra de estado del pedido y En reparto al abrir turno"}, {"v": "0.45.2", "f": "2026-11-09", "t": "Aviso al cliente con detalle del pedido e imagen del ticket"}, {"v": "", "f": "2026-11-09", "t": "Cliente consentido: Mis pedidos con barra de estado"}, {"v": "", "f": "2026-11-10", "t": "Cliente consentido: botón Mis pedidos siempre visible"}, {"v": "0.46", "f": "2026-11-10", "t": "Historial de pedidos del cliente en la nube (visible desde cualquier equipo)"}, {"v": "0.46.1", "f": "2026-11-10", "t": "Desglose por entrega en productos por kilo"}, {"v": "0.46.2", "f": "2026-11-10", "t": "Programar ventas sin turno abierto"}, {"v": "0.47", "f": "2026-11-10", "t": "Por entregar en inventario con faltantes por proveedor y orden de compra"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: cerrar ventanas, salir, volver al catálogo, botón atrás y sin recarga al jalar"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: botón Cancelar pedido en curso"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: correcciones de navegación (salir tras recargar, barra al enviar, confirmación propia al vaciar)"}, {"v": "", "f": "2026-11-12", "t": "Cliente consentido: Salir abre WhatsApp y deja pantalla de despedida"}, {"v": "0.47.1", "f": "2026-11-14", "t": "Mostrar u ocultar productos en el catálogo de clientes; lácteos regionales con 5 productos"}, {"v": "0.47.2", "f": "2026-11-14", "t": "Corrige casilla Venta en ruta en editar cliente"}, {"v": "0.48.0", "f": "2026-11-14", "t": "Al cerrar turno, reprogramar entregas pendientes y avisar al cliente"}, {"v": "0.48.1", "f": "2026-11-16", "t": "Productos a entregar cuenta todos los pedidos del día, con entregado y pendiente"}, {"v": "0.48.2", "f": "2026-11-16", "t": "Atrás desde la venta programada abierta en el selector regresa al selector"}, {"v": "0.49.0", "f": "2026-11-16", "t": "Botón Atrás del teléfono y filtro por día en Seleccionar cliente"}, {"v": "0.49.1", "f": "2026-11-16", "t": "Filtro estándar por día (Todos, Lun…Dom, FS) en todas las pantallas para elegir clientes"}, {"v": "0.49.2", "f": "2026-11-16", "t": "Seleccionar cliente abre siempre en Todos por cercanía GPS"}, {"v": "0.49.3", "f": "2026-11-16", "t": "Seleccionar cliente marca 'Visitado hoy · compró', resumen de visitas del día y clientes de otros días con pedido"}, {"v": "0.49.4", "f": "2026-11-16", "t": "Entregar y cobrar al editar una venta programada"}, {"v": "0.50.0", "f": "2026-11-16", "t": "Informes · Compra ≥ (clientes por semana con promedio de compra mínimo)"}, {"v": "0.50.1", "f": "2026-11-16", "t": "Una etiqueta por venta programada en el selector; aviso de reprogramación al cambiar la fecha manualmente"}, {"v": "0.50.2", "f": "2026-11-17", "t": "Informes · tarjeta de cobranza del periodo"}, {"v": "0.50.3", "f": "2026-11-17", "t": "Agregar productos del catálogo al editar o entregar una venta programada"}, {"v": "0.51.0", "f": "2026-11-23", "t": "Cambiar forma de pago de un recibo (incluye crédito y saldo del cliente)"}, {"v": "0.51.1", "f": "2026-11-23", "t": "Estado de cuenta en formato de ticket (imagen e impresión)"}, {"v": "0.52.0", "f": "2026-11-23", "t": "Ficha informativa del cliente (desde Clientes y desde Venta) y días de visita en la barra del cliente"}, {"v": "0.52.1", "f": "2026-11-23", "t": "Botones − / + en el ticket y cantidad en kg editable"}, {"v": "0.52.2", "f": "2026-11-23", "t": "Ahorro por precio especial en tickets"}, {"v": "0.53.0", "f": "2026-11-23", "t": "Ventas programadas por día (filtros, estados, calendario) y tarjetas nuevas"}, {"v": "0.54.0", "f": "2026-11-25", "t": "Productos a entregar · semana pendiente, vista por cliente, lista para cargar, barras de avance y compartir como ticket"}, {"v": "0.54.1", "f": "2026-11-25", "t": "Reprogramar ventas atrasadas en grupo e ícono de cliente agregado"}, {"v": "0.55.0", "f": "2026-11-25", "t": "Seleccionar varios recibos e imprimir su suma"}, {"v": "0.55.1", "f": "2026-11-25", "t": "Productos a entregar · marcar con presión larga, día de entrega y mapa por cliente, sin barra"}, {"v": "0.55.2", "f": "2026-11-25", "t": "Días de visita del cliente en Productos a entregar"}, {"v": "0.55.3", "f": "2026-11-25", "t": "Al editar venta programada, Programar entrega a la izquierda y Entregar y cobrar a la derecha"}, {"v": "0.55.4", "f": "2026-11-25", "t": "Días de visita con el mismo formato que Clientes"}, {"v": "0.56.0", "f": "2026-11-25", "t": "Pedidos recibidos rediseñado (pestañas, tarjetas con acciones, seguimiento, aviso con Ver)"}, {"v": "0.56.1", "f": "2026-11-25", "t": "Pedidos recibidos · filtro por fecha de llegada y por día de visita"}, {"v": "0.57.0", "f": "2026-11-25", "t": "Modificar ticket desde Recibos (cancela y reemplaza el original)"}, {"v": "0.57.1", "f": "2026-11-25", "t": "Enviar recibo por WhatsApp directo al cliente"}, {"v": "0.57.2", "f": "2026-11-25", "t": "Recibo por WhatsApp con imagen del ticket y estado de cuenta si es crédito"}, {"v": "0.58.0", "f": "2026-11-25", "t": "Catálogo solo productos; Enviar catálogo en Clientes; Publicar en Artículos ⋮ y Configuración → Nube"}, {"v": "0.59.0", "f": "2026-11-25", "t": "Método de pago Transferencia con solicitud de comprobante y datos bancarios locales"}, {"v": "0.59.1", "f": "2026-11-25", "t": "Número de tarjeta fácil de copiar en el mensaje de transferencia"}, {"v": "0.59.2", "f": "2026-11-25", "t": "Historial de envíos del catálogo por cliente (incluido en el respaldo)"}, {"v": "0.60.0", "f": "2026-11-25", "t": "Novedades dentro de la app (Configuración → Novedades) y aviso de lo nuevo después de cada actualización"}, {"v": "0.61.0", "f": "2026-11-26", "t": "Mapa de clientes ahora es Control de ruta: pines más pequeños, botón Pendientes, entregas programadas en el mapa (aunque el cliente sea de otro día), colores por estado, avance del día, botón Siguiente y registrar No compró desde el mapa"}, {"v": "0.62.0", "f": "2026-11-26", "t": "Control de ruta: visitas hechas al día siguiente cuentan para el día original, pendientes de ayer pasan a hoy, ruta sugerida con Google Maps, marca de saldo, clientes fuera de ruta y no visitados al cerrar turno"}, {"v": "0.63.0", "f": "2026-11-26", "t": "Artículos ahora es Productos con ficha del producto (Editar desde la ficha), utilidad sugerida por producto (15, 18, 20, 25 %) y sección Precios sugeridos al final del ticket, por pieza en paquetes"}, {"v": "0.63.1", "f": "2026-11-26", "t": "Precios sugeridos del ticket se calculan con el precio de venta normal (sin precio especial ni promoción)"}, {"v": "0.63.2", "f": "2026-11-26", "t": "Precio sugerido automático: 20 % en productos de menos de $30 y 18 % de $30 en adelante (se puede elegir otro por producto)"}, {"v": "0.64.0", "f": "2026-11-26", "t": "Geocerca (solo administrador): ubicación GPS en cada venta, pedido, entrega, abono y visita; radio por cliente, cumplimiento de ruta, % en sitio, línea de tiempo con huecos, alertas y corrección de ubicación"}, {"v": "0.65.0", "f": "2026-11-26", "t": "Cliente consentido: instalable como app, aviso del día de visita, precio sugerido al agrandar, enlace propio para encargado o familiar (máx. 3 personas) con quitar acceso, pedidos con quién lo hizo y unir pedidos del mismo día"}, {"v": "0.66.0", "f": "2026-11-26", "t": "Vales de descuento: sorteo semanal ($500 + sobrante, $5 a $20, 3 a 1 para clientes sin la app), vale con QR en el ticket, se activa en el catálogo y se descuenta solo en la siguiente compra (mínimo $200, vigencia 14 días)"}, {"v": "0.66.1", "f": "2026-11-27", "t": "Productos a entregar muestra lo pendiente igual que la lista y lo entregado aparte; envío de catálogo en serie pregunta si se envió antes de marcarlo; Créditos con filtro por día de visita"}, {"v": "0.67.0", "f": "2026-11-27", "t": "Devoluciones desde la app del cliente: productos con o sin devolución (marca por producto), política de 8 días de caducado o defecto, se cargan solas en el ticket al visitarlo; la app instalada del cliente se cierra sin regresar a WhatsApp"}, {"v": "0.67.1", "f": "2026-11-27", "t": "Códigos de vale sin letras que se confunden; catálogo 1.9: permisos de cámara, escanear vale con foto, pedido cancelado visible y versión en Configuración"}, {"v": "0.68.0", "f": "2026-11-27", "t": "Avisos al celular del cliente (catálogo 2.0): recordatorio a las 6 pm del día anterior a su visita, aviso automático cuando su pedido cambia de estado, aviso a un cliente desde su ficha y aviso general desde Configuración → Nube"}, {"v": "0.68.1", "f": "2026-11-27", "t": "Aviso predeterminado Haz tu pedido (con el día de su próxima visita) al enviar aviso a un cliente o a todos"}, {"v": "0.69.0", "f": "2026-11-27", "t": "Mensajes de clientes desde su app en Pedidos recibidos con Responder (la respuesta le llega como aviso y la ve en su app); catálogo 2.1: escribir por WhatsApp o por la app, versión en el menú y categorías siempre visibles en dos renglones"}, {"v": "0.69.1", "f": "2026-11-27", "t": "Catálogo 2.2: Salir con un solo botón; la app instalada se despide y se cierra sola sin cerrar la sesión"}, {"v": "0.70.0", "f": "2026-11-27", "t": "Nuevo ícono de la app Merkalimentos (tienda con palomita); el catálogo Cliente consentido conserva su ícono"}, {"v": "0.70.1", "f": "2026-11-27", "t": "Catálogo 2.3: nuevo ícono de la app del cliente (tendero con el nombre Merkalimentos)"}, {"v": "0.70.2", "f": "2026-11-27", "t": "Logos e íconos redibujados en alta calidad (vector); vista previa nueva al compartir el catálogo"}, {"v": "0.71.0", "f": "2026-11-28", "t": "Catálogo 3.0: nuevo diseño con los colores de Merkalimentos (azul acero, blanco y gris), logo del tendero con arco azul detrás"}, {"v": "0.71.1", "f": "2026-11-28", "t": "Íconos de las dos apps con el diseño nuevo: logos finales sobre fondo blanco con arco azul claro"}, {"v": "0.72.0", "f": "2026-11-28", "t": "Nuevo diseño de la app de ventas con los colores de Merkalimentos (azul acero, blanco y gris), encabezado claro y logo en el acceso y el menú"}, {"v": "0.72.1", "f": "2026-11-28", "t": "Íconos con nombre nuevo para que el celular detecte el cambio y los actualice"}, {"v": "0.72.2", "f": "2026-11-28", "t": "Corrige que no apareciera Instalar app: el manifiesto y los íconos siempre se toman de internet"}, {"v": "0.73.0", "f": "2026-11-28", "t": "Configuración → Instalar la app en este celular: botón Instalar cuando el celular lo permite, pasos según el navegador y revisión técnica"}, {"v": "0.74.0", "f": "2026-11-28", "t": "Más contraste en las dos apps: fondo azul grisáceo, tarjetas blancas con sombra, botones y filtros en azul claro; catálogo 3.3"}, {"v": "0.75.0", "f": "2026-11-28", "t": "Colores de apoyo con significado fijo: verde del logo para lo bueno (entregado, cobrado), ámbar para promociones, vales y pendientes, rojo solo para adeudos y errores; catálogo 3.4"}, {"v": "0.76.0", "f": "2026-11-28", "t": "Logo nuevo en el ticket (impreso, imagen para WhatsApp y ventana de impresión; se puede apagar en Datos del ticket) y en los PDF de cotización, orden de compra y estado de cuenta, con los colores nuevos"}, {"v": "0.77.0", "f": "2026-11-28", "t": "Catálogo Foodservice: cada producto indica si va en Tiendas, Tiendas y FS o Solo Foodservice; los clientes FS ven su catálogo por defecto y pueden cambiar al de tiendita. Se marcaron los productos de la lista; quesillo cremoso 500 g, quesillo blanco 1 kg y quesillo cremoso 1 kg quedan solo para FS"}, {"v": "0.78.0", "f": "2026-11-28", "t": "Pídenos un producto: los clientes mandan foto y datos de productos que quieren que les surtas; llegan a Pedidos recibidos agrupados por producto con Revisando, Lo conseguimos y No disponible (con aviso al cliente). Encabezado del ticket visible en el tema nuevo"}, {"v": "0.78.1", "f": "2026-11-28", "t": "Catálogo 3.7: en iPhone, Agregar a inicio conserva el catálogo del cliente; si la app abre sin cliente, se vincula pegando la liga"}, {"v": "0.78.2", "f": "2026-12-01", "t": "Pedidos recibidos: un pedido pasado a un ticket que no se terminó ya no queda atorado; muestra si sigue en un ticket abierto (con botón para abrirlo) o permite regresarlo a Nuevos para reprogramarlo. Corrige el texto Atendido por [object Object]"}, {"v": "0.78.3", "f": "2026-12-01", "t": "Vales: el vale activo del cliente ahora se aplica solo también en pedidos que llegan de su app, al entregar una venta programada y al editarla (antes solo al elegir al cliente a mano)"}, {"v": "0.78.4", "f": "2026-12-01", "t": "Vales en pausa: no se sortean ni se imprimen vales nuevos en ningún celular mientras se define la nueva forma de asignarlos; los vales ya activos se siguen descontando"}, {"v": "0.79.0", "f": "2026-12-01", "t": "Vales a mano: al cobrar, el administrador toca Agregar vale y elige $10, $15 o $20 (compra mínima $200); se ve el saldo disponible de la semana ($500, lo que no se usa pasa a la siguiente) y el vale se imprime en el ticket con su QR"}, {"v": "0.80.0", "f": "2026-12-01", "t": "Informes → Visitas: cumplimiento de ruta (en su día, al día siguiente y sin visitar, por día y por cliente). Pedidos recibidos → Atendidos: resumen Cobrado / Por cobrar (crédito y por entregar) / Sin venta. Geocerca en la nube: el administrador ve en vivo los registros de todos los celulares"}, {"v": "0.80.1", "f": "2026-12-01", "t": "Clientes: se unió el duplicado de Abarrotes Azucena (Sonia García); su venta pasó al cliente que se queda y su liga del catálogo sigue funcionando"}, {"v": "0.80.2", "f": "2026-12-01", "t": "Corrige botones gigantes con ícono (Estado de cuenta y otras ventanas): los íconos dentro de los botones tienen tamaño fijo"}, {"v": "0.81.0", "f": "2026-12-01", "t": "Recibos: Asignar cliente a una venta hecha sin cliente (solo administrador). Conserva folio, precios y forma de pago; la venta cuenta en el historial del cliente, informes, ruta y geocerca"}, {"v": "0.82.0", "f": "2026-12-01", "t": "Proveedores: ficha (contacto, días de pedido y entrega, mínimo, crédito), pedido sugerido con orden de compra, aviso del día de pedido y de pagos por vencer, por pagar con notas de crédito, historial de costos y evaluación (surtido, tiempos, margen, inventario). Al recibir una orden se comparan faltantes, sobrantes y precios; si un producto sube de costo se sugiere el nuevo precio de venta"}, {"v": "0.83.0", "f": "2026-12-01", "t": "Empleados (solo administrador): alta de personal con rol (gerente, preventa, chofer, encargado y ayudante de tienda, almacén), rutas de reparto y tiendas con su personal asignado, cambio obligatorio de PIN de fábrica, PIN protegido, permisos por rol, autorización con PIN para cancelar, modificar, descuentos, forma de pago y crédito, y bitácora de quién hizo qué"}];
 const ICON_PAGO = {'Efectivo':'cash','Tarjeta':'card','Transferencia':'bank','Crédito':'creditos'};
 const METODOS = ['Efectivo','Tarjeta','Transferencia','Crédito'];
 const fechaLarga = d => d.toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
@@ -5395,10 +5402,10 @@ function menuRecibo(r){
   const cerrar = ()=>{ pop.remove(); document.removeEventListener('pointerdown', fuera, true); };
   const fuera = e=>{ if(!pop.contains(e.target)) cerrar(); };
   setTimeout(()=> document.addEventListener('pointerdown', fuera, true), 0);
-  pop.querySelector('#rmDesc').onclick = ()=>{ cerrar(); iniciarDescuento(); };
-  pop.querySelector('#rmCanc').onclick = ()=>{ cerrar(); pedirCancelacion(r); };
-  pop.querySelector('#rmPago').onclick = ()=>{ cerrar(); cambiarFormaPago(r); };
-  pop.querySelector('#rmMod').onclick = ()=>{ cerrar(); modificarRecibo(r); };
+  pop.querySelector('#rmDesc').onclick = ()=>{ cerrar(); autorizar('descuento', 'Descuento', a=>{ autPend(a); iniciarDescuento(); }); };
+  pop.querySelector('#rmCanc').onclick = ()=>{ cerrar(); autorizar('cancelar', 'Cancelar ticket', a=>{ autPend(a); pedirCancelacion(r); }); };
+  pop.querySelector('#rmPago').onclick = ()=>{ cerrar(); autorizar('pago', 'Cambiar forma de pago', a=>{ autPend(a); cambiarFormaPago(r); }); };
+  pop.querySelector('#rmMod').onclick = ()=>{ cerrar(); autorizar('modificar', 'Modificar ticket', a=>{ autPend(a); modificarRecibo(r); }); };
 }
 /* Cambiar la forma de pago de un recibo (Efectivo, Tarjeta o Crédito), ajustando el saldo del cliente */
 /* Modificar un ticket: se carga en Venta; al cobrar, el original se cancela (regresa inventario y saldo) y queda reemplazado por el nuevo */
@@ -5471,7 +5478,7 @@ function modificarRecibo(r){
   if(r.metodo==='Crédito' && (r.pagos||[]).length){ toast(`El crédito ya tiene ${r.pagos.length===1?'un abono':r.pagos.length+' abonos'}: cancélalos primero en Créditos`); return; }
   const ta = turnoActual();
   if(!ta){ toast('Abre un turno para modificar tickets'); return; }
-  if(ta.folio !== r.turno && session.rol!=='admin'){ toast('El ticket es de un turno ya cerrado: solo el administrador puede modificarlo'); return; }
+  if(ta.folio !== r.turno && !esJefe()){ toast('El ticket es de un turno ya cerrado: solo el administrador puede modificarlo'); return; }
   const tv = store.get('ticket', {lineas:[]});
   if(tv.lineas.length && tv.modRecibo !== r.id){ toast('Tienes un ticket de venta en curso: cóbralo, guárdalo o vacíalo primero'); return; }
   confirmar({titulo:`Modificar ticket #${esc(r.folio)}`, ok:'Modificar',
@@ -5489,7 +5496,7 @@ function cambiarFormaPago(r, cliElegido){
   if(r.devAbonada){ toast('Este ticket abonó una devolución al crédito: no se puede cambiar'); return; }
   if(r.metodo==='Crédito' && (r.pagos||[]).length){ toast(`El crédito ya tiene ${r.pagos.length===1?'un abono':r.pagos.length+' abonos'}: cancélalos primero en Créditos`); return; }
   const ta = turnoActual(), turnoCerrado = !ta || ta.folio !== r.turno;
-  if(turnoCerrado && session.rol!=='admin'){ toast('El ticket es de un turno ya cerrado: solo el administrador puede cambiarlo'); return; }
+  if(turnoCerrado && !esJefe()){ toast('El ticket es de un turno ya cerrado: solo el administrador puede cambiarlo'); return; }
   const cli = cliElegido || (r.cliente?.id ? r.cliente : null);
   const plazo = condCredito(cli && clientes().find(x=> x.id===cli.id)).dias;
   let nuevo = r.metodo==='Crédito' ? 'Efectivo' : r.metodo==='Efectivo' ? 'Tarjeta' : 'Efectivo';
@@ -5537,12 +5544,12 @@ function cambiarFormaPago(r, cliElegido){
       if(nuevo==='Transferencia') r.transf = r.transf || {confirmado:false}; else delete r.transf;
       r.cambio = 0; r.metodo = nuevo; r.sincronizado = false;
       DB.guardarRecibo(r);
-      toast(`Forma de pago cambiada: ${de} → ${nuevo}`); renderRecibos();
+      bitacora('Cambio de forma de pago', '#' + r.folio, `${de} → ${nuevo} · ${fmt(r.total)}`, autUsar()); toast(`Forma de pago cambiada: ${de} → ${nuevo}`); renderRecibos();
     };
     if(nuevo==='Crédito'){
       const mot = revisarCredito(cli.id, r2(r.total - a));
       if(mot.length){
-        if(session.rol!=='admin'){ toast('Crédito no autorizado: ' + mot[0]); return; }
+        if(!esJefe()){ toast('Crédito no autorizado: ' + mot[0]); return; }
         return confirmar({titulo:'Crédito con observaciones', texto: mot.join('<br>') + '<br><br>¿Autorizas el crédito?', ok:'Autorizar', alAceptar: aplicar});
       }
     }
@@ -5594,7 +5601,7 @@ function aplicarDescuento(r, elegidos, monto){
   DB.guardarRecibo(r); DB.guardarRecibo(nuevo);
   moverStock(quitadas.map(l=> ({ub:ubDevolucion(r), pid:l.pid, cant:l.cantidad})), 'devolucion', '#' + nuevo.folio + ' v' + version);
   reciboSel = nuevo.id; reciboVista = 'detalle'; renderRecibos();
-  toast(`Versión ${version} generada · descuento ${fmt(monto)}`);
+  bitacora('Descuento', '#' + r.folio, `v${version} · ${fmt(monto)}`, autUsar()); toast(`Versión ${version} generada · descuento ${fmt(monto)}`);
 }
 function pedirCancelacion(r){
   if(!turnoActual()){ toast('Abre un turno para cancelar tickets'); return; }
@@ -5614,7 +5621,7 @@ function cancelarRecibo(r, opts = {}){
   moverDevoluciones(r.devoluciones, -1, '#' + r.folio + ' cancelado');
   if(r.abonoDevId){ const ab = DB.abonos.find(a=> a.id===r.abonoDevId); if(ab && !ab.cancelado) cancelarAbono(ab); }
   if(opts.silencioso) return;
-  reciboVista = 'detalle'; renderRecibos(); toast('Ticket cancelado');
+  bitacora('Cancelación de ticket', '#' + r.folio, fmt(r.total), autUsar()); reciboVista = 'detalle'; renderRecibos(); toast('Ticket cancelado');
 }
 
 /* ===== Impresión de ticket (58 mm) ===== */
@@ -6247,13 +6254,13 @@ function viewReciboDetalle(r){
 }
 
 /* Asignar cliente a una venta hecha sin cliente (solo administrador; no cambia folio, precios ni forma de pago) */
-const puedeAsignarCli = r => session?.rol==='admin' && !r.cliente && !r.tipo && !r.cancelado && !r.reemplazadoPor && !r.esPedido;
+const puedeAsignarCli = r => esJefe() && !r.cliente && !r.tipo && !r.cancelado && !r.reemplazadoPor && !r.esPedido;
 function asignarClienteRecibo(r){
   abrirSelectorCliente({soloElegir: c=> confirmar({titulo:'Asignar cliente', ok:'Asignar',
     texto:`¿Asignar el recibo <b>#${esc(r.folio)}</b> (${fmt(r.total)}) a <b>${esc(c.tienda || c.nombre)}</b>? Cuenta en su historial, informes y ruta del ${fechaCorta(hoyClave(new Date(r.fecha)))}. Los precios y la forma de pago no cambian.`,
     alAceptar:()=>{ const x = recPorId(r.id) || r; if(x.cliente) return toast('Este recibo ya tiene cliente');
       x.cliente = clienteRef(c); x.clienteAsignado = {fecha:new Date().toISOString(), por:session.nombre || session.usuario || ''}; x.sincronizado = false;
-      DB.guardarRecibo(x); geoSubirPronto(); toast('Cliente asignado'); renderRecibos(); }})});
+      DB.guardarRecibo(x); geoSubirPronto(); bitacora('Cliente asignado a recibo', '#' + x.folio, c.tienda || c.nombre); toast('Cliente asignado'); renderRecibos(); }})});
 }
 function renderRecibos(){
   const view = document.getElementById('view');
@@ -6374,7 +6381,7 @@ function lineasSugeridos(r, W){
   return L;
 }
 let artVista = 'lista', artSel = null, artFiltro = {sec:'', q:''}, artBorrador = null, artDesdeFicha = false;
-const puedeEditarArt = ()=> session && session.rol==='admin';
+const puedeEditarArt = ()=> session && esJefe();
 function articulosGestion(){ return store.get('articulos', []).filter(a=> !a.borrado); }
 function gridArticulosHTML(){
   const q = artFiltro.q.trim().toLowerCase();
@@ -6590,6 +6597,7 @@ function guardarArticulo(){
   const foto = artBorrador.foto ?? null;
   if(artSel){
     const x = ls.find(a=>a.id===artSel);
+    if(d.precio != null && Number(d.precio) !== Number(x.precio)) bitacora('Cambio de precio', nombreTicket(x), `${fmt(Number(x.precio)||0)} → ${fmt(Number(d.precio)||0)}`);
     const cambioNombre = d.nombre !== nombreTicket(x);
     delete d.nombreForm;
     if(!cambioNombre) delete d.nombre;   /* conserva marca y presentación del catálogo */
@@ -7131,7 +7139,7 @@ async function geoSubir(){
 }
 setInterval(()=>{ if(session && turnoActual()) geoSubir(); }, 180000);
 function fbEscucharGeo(dia){
-  if(!fbListo() || session?.rol!=='admin' || geoNubeDia===dia) return;
+  if(!fbListo() || !esJefe() || geoNubeDia===dia) return;
   if(geoNubeUnsub){ try{ geoNubeUnsub(); }catch(_){} } geoNubeDia = dia;
   geoNubeUnsub = FB.onSnapshot(FB.query(FB.collection(fbDb, 'geo'), FB.where('dia', '==', dia)), snap=>{
     const ls = snap.docs.map(d=> d.data()), sig = JSON.stringify(ls.map(x=> [x.id, x.pos, x.monto]).sort());
@@ -7378,7 +7386,7 @@ function saldoValesSemana(sem = lunesDe(hoyClave())){
   }
   return {saldo:Math.max(0, saldo), pres, dado:r2(ls.filter(v=> v.semana===sem).reduce((a,v)=> a + (Number(v.monto)||0), 0))};
 }
-const puedeDarVale = t => session?.rol==='admin' && !!t.cliente?.id && !esCot() && !t.modRecibo;
+const puedeDarVale = t => esJefe() && !!t.cliente?.id && !esCot() && !t.modRecibo;
 function bloqueValeCobro(t, total){
   if(!puedeDarVale(t)) return '';
   const {saldo} = saldoValesSemana(), min = valesCfg().minCompra, ok = total >= min;
@@ -7514,7 +7522,7 @@ function viewInventario(){
   const v = {articulo:viewKardex, carga:viewCarga, liquidacion:viewLiquidacion, conteo:viewConteo, conteos:viewConteos, conteoDet:viewConteoDet,
     ajuste:viewAjusteInv, devoluciones:viewDevolInv, compras:viewCompras, compra:viewCompra, recepcion:viewRecepcion, reportes:viewReportesInv, entregas:viewRelacion}[invVista];
   if(v) return v();
-  const adm = session.rol==='admin', t = turnoActual(), arts = invArts();
+  const adm = esJefe(), t = turnoActual(), arts = invArts();
   const bajo = arts.filter(a=>{ const p = paramInv(a.id); return p.min > 0 && stockEn('almacen', a.id) < p.min; });
   const sin = arts.filter(a=> totalStock(a.id) <= 0), cad = porCaducar(7);
   const q = invQ.trim().toLowerCase();
@@ -7556,7 +7564,7 @@ function viewInventario(){
 }
 
 function viewKardex(){
-  const a = artPorId(invSel), p = paramInv(a.id), adm = session.rol==='admin';
+  const a = artPorId(invSel), p = paramInv(a.id), adm = esJefe();
   const ms = DB.movimientos.filter(m=> m.pid===a.id).sort((x,y)=> y.fecha.localeCompare(x.fecha)).slice(0, 60);
   const lv = lotesVivos(a.id), v30 = ventasPorProducto(30)[a.id];
   const diario = v30 ? v30.cant/30 : 0, dias = diario > 0 ? Math.floor(totalStock(a.id)/diario) : null;
@@ -7774,7 +7782,7 @@ function desdeConteo(ub, pid){
   return {conteo:c, contado: c ? c.lineas.find(l=> l.pid===pid).contado : null, entradas: suma(m=> m.cant > 0), vendido: r3(-suma(m=> m.tipo==='venta' || m.tipo==='devolucion')), otras: suma(m=> m.cant < 0 && m.tipo!=='venta' && m.tipo!=='devolucion')};
 }
 function viewConteo(){
-  const adm = session.rol==='admin';
+  const adm = esJefe();
   invBorr = invBorr || {}; const ciego = !adm || invBorr.__ciego;
   const sec = invBorr.__sec || '';
   const arts = invArts().filter(a=> !sec || a.seccion===sec);
@@ -7804,7 +7812,7 @@ function lineasConteo(){
 }
 function revisarConteo(){
   const ls = lineasConteo(); if(!ls.length){ toast('Anota al menos un producto'); return; }
-  const adm = session.rol==='admin', conDif = ls.filter(l=> l.dif !== 0), tot = r2(conDif.reduce((s,l)=> s + l.valor, 0));
+  const adm = esJefe(), conDif = ls.filter(l=> l.dif !== 0), tot = r2(conDif.reduce((s,l)=> s + l.valor, 0));
   const bg = dialogo(`<h3>Conteo de ${UBS[invUb].toLowerCase()}</h3><p class="sub">${ls.length} ${ls.length===1?'producto contado':'productos contados'} · ${conDif.length} con diferencia</p>
     <div class="deuda">${conDif.length ? conDif.map(l=>`<div class="deuda-r"><span>${esc(l.nombre)}<small>sistema ${fmtExist(l.teorico)} · contado ${fmtExist(l.contado)}</small></span><b class="${l.dif<0?'neg':'warn'}">${l.dif>0?'+':''}${fmtExist(l.dif)}<small>${fmt(l.valor)}</small></b></div>`).join('') : '<b class="pos">Todo coincide con el sistema.</b>'}
       ${conDif.length ? `<div class="deuda-h" style="margin:8px 0 0"><span>Diferencia a costo</span><b class="deuda-t ${tot<0?'neg':''}">${fmt(tot)}</b></div>` : ''}</div>
@@ -7813,7 +7821,7 @@ function revisarConteo(){
   bg.querySelector('[data-a="si"]').onclick = ()=>{
     const n = store.get('conteoSeq', 0) + 1; store.set('conteoSeq', n);
     const c = {id:'K'+Date.now(), folio:`CT-${store.get('config').numDispositivo||1}-${String(n).padStart(3,'0')}`, fecha:new Date().toISOString(), ub:invUb, usuario:session.usuario, vendedor:session.nombre,
-      ciego: session.rol!=='admin' || !!invBorr.__ciego, lineas:ls, totalDif:tot, estado:'Pendiente', sincronizado:false};
+      ciego: !esJefe() || !!invBorr.__ciego, lineas:ls, totalDif:tot, estado:'Pendiente', sincronizado:false};
     if(adm) aplicarConteo(c); else DB.guardar('conteos', c);
     bg.remove(); invBorr = null; invVista = 'conteos'; renderInventario(); toast(adm ? 'Inventario ajustado' : 'Conteo guardado; el administrador lo revisará');
   };
@@ -7836,7 +7844,7 @@ function viewConteoDet(){
   return `<div class="rc-wrap inv"><div class="cr-pad">
     <dl class="meta"><dt>Folio</dt><dd>${esc(c.folio)}</dd><dt>Ubicación</dt><dd>${UBS[c.ub]}</dd><dt>Contó</dt><dd>${esc(c.vendedor||'')}${c.ciego?' (ciego)':''}</dd><dt>Estado</dt><dd>${c.estado}</dd><dt>Diferencia</dt><dd class="${c.totalDif<0?'neg':''}">${fmt(c.totalDif)}</dd></dl>
     <div class="deuda">${c.lineas.map(l=>`<div class="deuda-r"><span>${esc(l.nombre)}<small>sistema ${fmtExist(l.teorico)} · contado ${fmtExist(l.contado)}</small></span><b class="${l.dif<0?'neg':l.dif>0?'warn':'pos'}">${l.dif===0?'✓':(l.dif>0?'+':'')+fmtExist(l.dif)}</b></div>`).join('')}</div>
-    ${c.estado==='Pendiente' && session.rol==='admin' ? `<div class="cd-acts"><button class="btn" id="cdAplicar">Aplicar ajustes</button><button class="btn ghost danger-o" id="cdDescartar">Descartar conteo</button></div>` : ''}
+    ${c.estado==='Pendiente' && esJefe() ? `<div class="cd-acts"><button class="btn" id="cdAplicar">Aplicar ajustes</button><button class="btn ghost danger-o" id="cdDescartar">Descartar conteo</button></div>` : ''}
   </div></div>`;
 }
 
@@ -8007,7 +8015,7 @@ function renderInventario(){
   }
   if(invVista==='articulo'){ on('kAgregar', ()=> dialogoExistencia(invSel, 'sumar')); on('kFijar', ()=> dialogoExistencia(invSel, 'fijar'));
     on('kAjuste', ()=>{ invBorr = {tipo:'ajuste', ub:'almacen', signo:-1, pid:invSel}; invVista = 'ajuste'; renderInventario(); });
-    if(session.rol==='admin') document.querySelectorAll('.inv-mov.tap').forEach(el=> el.onclick = ()=> deshacerMovimiento(DB.movimientos.find(m=> m.id===el.dataset.mov))); }
+    if(esJefe()) document.querySelectorAll('.inv-mov.tap').forEach(el=> el.onclick = ()=> deshacerMovimiento(DB.movimientos.find(m=> m.id===el.dataset.mov))); }
   if(invVista==='articulo') on('kGuardar', ()=>{
     const n = id => Math.max(0, Number($(id).value)||0);
     guardarParam(invSel, {min:n('kMin'), max:n('kMax'), uc:$('kUc').value.trim(), factor:Math.max(1, n('kFac')||1)}); toast('Guardado'); renderInventario(); });
@@ -8130,7 +8138,7 @@ function repreciarTicket(t){
   });
 }
 function bloquePreciosEsp(c){
-  const pe = c.preciosEspeciales || {}, adm = session.rol==='admin', ids = Object.keys(pe);
+  const pe = c.preciosEspeciales || {}, adm = esJefe(), ids = Object.keys(pe);
   return `<div class="gfield"><label>Precios especiales autorizados</label>
     <div class="pe-list">${ids.length ? ids.map(pid=>{ const a = artPorId(pid);
       return `<div class="pe-row" data-pid="${pid}"><span><b>${esc(a ? nombreTicket(a) : pid)}</b><small>normal ${a ? fmt(a.precio) : '—'}${a && a.costo ? ' · costo ' + fmt(a.costo) : ''}</small></span>
@@ -8240,7 +8248,7 @@ function asegurarPublicado(tokens, listo){
   if(fbListo()) return listo(true);
   const pub = ghCfg().tokens || [], faltan = tokens.some(t=> !pub.includes(t));
   if(!faltan && !catalogoPendiente()) return listo(true);
-  if(session.rol==='admin') return confirmar({titulo: faltan ? 'Hay clientes con catálogo sin publicar' : 'Hay cambios sin publicar', ok:'Publicar', texto:'Se publicará el catálogo con sus precios y después se abre WhatsApp.', alAceptar:()=> publicarConAviso(()=> listo(false))});
+  if(esJefe()) return confirmar({titulo: faltan ? 'Hay clientes con catálogo sin publicar' : 'Hay cambios sin publicar', ok:'Publicar', texto:'Se publicará el catálogo con sus precios y después se abre WhatsApp.', alAceptar:()=> publicarConAviso(()=> listo(false))});
   confirmar({titulo:'Catálogo sin publicar', ok:'Enviar de todos modos', texto:'El administrador debe publicar el catálogo para que vean sus precios. Mientras, verán los precios normales.', alAceptar:()=> listo(true)});
 }
 function enviarCatalogo(id){
@@ -9187,7 +9195,7 @@ function guardarDevolCfg(){
 
 /* ===== Inventario: entregar devoluciones al proveedor ===== */
 function viewDevolInv(){
-  const st = inv2().devoluciones || {}, adm = session.rol==='admin';
+  const st = inv2().devoluciones || {}, adm = esJefe();
   const items = Object.entries(st).filter(([,q])=> q > 0.0005).map(([pid,q])=> ({pid, q, a:artPorId(pid)}));
   const grupos = {}; items.forEach(x=> (grupos[x.a?.proveedor || 'Sin proveedor'] ||= []).push(x));
   const hist = store.get('devProv', []).slice().reverse();
@@ -9218,6 +9226,210 @@ function entregarDevoluciones(prov){
     const h = store.get('devProv', []); h.push({id:'DP'+Date.now(), folio, fecha:new Date().toISOString(), proveedor:prov, lineas:xs, valor, notaCredito:nc, referencia:ref, usuario:session.usuario}); store.set('devProv', h);
     bg.remove(); renderInventario(); toast(`Entregado a ${prov}`);
   };
+}
+
+/* ================= Empleados (solo administrador): personal, rutas, tiendas, permisos, autorización y bitácora ================= */
+const ROLES = {admin:'Administrador', gerente:'Gerente', preventa:'Preventa', chofer:'Chofer de reparto', encargado:'Encargado de tienda', ayudante:'Ayudante de tienda', almacen:'Almacén', vendedor:'Vendedor'};
+const ROLES_ALTA = ['gerente','preventa','chofer','encargado','ayudante','almacen','vendedor','admin'];
+const esJefe = ()=> ['admin','gerente'].includes(session?.rol);
+const ACCIONES = {cancelar:'Cancelar tickets', modificar:'Modificar tickets', descuento:'Descuentos', pago:'Cambiar forma de pago', credito:'Vender a crédito'};
+const ACC_ROL = {admin:Object.keys(ACCIONES), gerente:Object.keys(ACCIONES), encargado:Object.keys(ACCIONES), vendedor:Object.keys(ACCIONES), chofer:['credito','pago'], preventa:['credito'], ayudante:[], almacen:[]};
+const tienePermiso = (acc, rol = session?.rol) => (ACC_ROL[rol] || []).includes(acc);
+const usuarios = ()=> store.get('users', []);
+const usuarioActivo = u => u.activo !== false;
+const PIN_FABRICA = ['1234','0000'];
+async function hashPin(usuario, pin){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mk|' + String(usuario).toLowerCase() + '|' + pin));
+  return [...new Uint8Array(b)].map(x=> x.toString(16).padStart(2,'0')).join('');
+}
+async function pinCorrecto(u, pin){ if(u.ph) return u.ph === await hashPin(u.usuario, pin); return u.pin === pin; }
+async function fijarPin(usuario, pin){ const ls = usuarios(), u = ls.find(x=> x.usuario===usuario); if(!u) return; u.ph = await hashPin(u.usuario, pin); delete u.pin; u.pinFabrica = PIN_FABRICA.includes(pin); u.pinCambiado = new Date().toISOString(); store.set('users', ls); }
+const pinValido = p => /^\d{4,6}$/.test(p) && !PIN_FABRICA.includes(p) && !/^(\d)\1+$/.test(p) && !'0123456789'.includes(p) && !'9876543210'.includes(p);
+const rutas = ()=> store.get('rutas', []), tiendas = ()=> store.get('tiendas', []);
+const asigTxt = u => { if(!u.asig) return ''; const [t, id] = u.asig.split(':'); const x = (t==='ruta' ? rutas() : tiendas()).find(z=> z.id===id); return x ? x.nombre : ''; };
+
+/* Autorización pendiente de registrar al terminar la acción (vale 10 minutos) */
+let autPendiente = null;
+const autPend = a => { autPendiente = a ? {a, t:Date.now()} : null; };
+const autUsar = ()=>{ const x = autPendiente; autPendiente = null; return x && Date.now() - x.t < 600000 ? x.a : null; };
+/* ----- Bitácora ----- */
+function bitacora(acc, ref = '', det = '', aut = null){
+  try{ const ls = store.get('bitacora', []);
+    ls.push({id:'B'+Date.now()+Math.random().toString(36).slice(2,5), f:new Date().toISOString(), u:session?.usuario || '', n:session?.nombre || '', rol:session?.rol || '', disp:store.get('config').dispositivo || '', acc, ref:String(ref||''), det:String(det||''), ...(aut ? {aut} : {})});
+    store.set('bitacora', ls.slice(-3000)); }catch(_){}
+}
+
+/* ----- Autorización con PIN de quien sí tiene permiso ----- */
+function autorizar(acc, titulo, cb){
+  if(tienePermiso(acc)) return cb(null);
+  const bg = dialogo(`<h3>Autorización</h3><p class="sub">${esc(titulo)}: necesita el PIN de un encargado o del administrador.</p>
+    <div class="gfield"><label for="auPin">PIN de quien autoriza</label><input id="auPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div><div class="error" id="auErr"></div>
+    <div class="sheet-actions"><button class="btn ghost" data-a="no">Cancelar</button><button class="btn" data-a="si">Autorizar</button></div>`);
+  const inp = bg.querySelector('#auPin'); setTimeout(()=> inp.focus(), 60);
+  bg.querySelector('[data-a="no"]').onclick = ()=> bg.remove();
+  const ok = async ()=>{ const p = inp.value.trim(); let quien = null;
+    for(const u of usuarios().filter(x=> usuarioActivo(x) && x.usuario!==session.usuario && tienePermiso(acc, x.rol))) if(await pinCorrecto(u, p)){ quien = u; break; }
+    if(!quien){ bg.querySelector('#auErr').textContent = 'PIN incorrecto o sin permiso'; inp.select(); return; }
+    bg.remove(); const aut = {u:quien.usuario, n:quien.nombre}; bitacora('Autorización: ' + ACCIONES[acc], '', '', aut); cb(aut); };
+  bg.querySelector('[data-a="si"]').onclick = ok; inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); ok(); } });
+}
+
+/* ----- Cambio de PIN obligatorio (PIN de fábrica o débil) ----- */
+function pedirNuevoPin({titulo, texto, usuario, obligatorio, alGuardar}){
+  const bg = dialogo(`<h3>${titulo}</h3><p class="sub">${texto}</p>
+    <div class="gfield"><label for="npA">PIN nuevo (4 a 6 números)</label><input id="npA" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>
+    <div class="gfield"><label for="npB">Repite el PIN</label><input id="npB" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div><div class="error" id="npErr"></div>
+    <div class="sheet-actions">${obligatorio ? '' : '<button class="btn ghost" data-a="no">Cancelar</button>'}<button class="btn" data-a="si">Guardar PIN</button></div>`);
+  if(obligatorio){ bg.classList.add('fijo'); bg.addEventListener('click', e=>{ if(e.target===bg) e.stopImmediatePropagation(); }, true); }
+  const no = bg.querySelector('[data-a="no"]'); if(no) no.onclick = ()=> bg.remove();
+  setTimeout(()=> bg.querySelector('#npA').focus(), 60);
+  bg.querySelector('[data-a="si"]').onclick = async ()=>{ const a = bg.querySelector('#npA').value.trim(), b = bg.querySelector('#npB').value.trim(), er = bg.querySelector('#npErr');
+    if(!pinValido(a)){ er.textContent = 'Usa 4 a 6 números; no 1234, 0000, números repetidos ni seguidos'; return; }
+    if(a !== b){ er.textContent = 'Los PIN no coinciden'; return; }
+    await fijarPin(usuario, a); bg.remove(); alGuardar && alGuardar(); };
+}
+function revisarPinFabrica(){
+  const u = usuarios().find(x=> x.usuario===session?.usuario); if(!u || !(u.pinFabrica || PIN_FABRICA.includes(u.pin))) return;
+  pedirNuevoPin({titulo:'Cambia tu PIN', texto:'Estás usando el PIN de fábrica, que aparece en la pantalla de acceso. Elige uno nuevo para proteger la app.', usuario:u.usuario, obligatorio:true,
+    alGuardar:()=>{ bitacora('Cambio de PIN', u.usuario); toast('PIN actualizado'); actualizarHintLogin(); }});
+}
+function actualizarHintLogin(){
+  const h = document.getElementById('firstUseHint'); if(!h) return;
+  const fab = usuarios().filter(x=> usuarioActivo(x) && PIN_FABRICA.includes(x.pin));
+  h.style.display = fab.length ? '' : 'none';
+  if(fab.length) h.innerHTML = `<b>Primer uso:</b> ${fab.map(x=> `${esc(ROLES[x.rol] || x.rol).toLowerCase()} <b>${esc(x.usuario)}</b> / PIN <b>${esc(x.pin)}</b>`).join(', ')}. Al entrar se pide cambiarlo.`;
+}
+
+/* ----- Vista ----- */
+let empTab = 'personal', empSel = null, empBit = {dia:'hoy', u:''};
+function viewEmpleados(){
+  const tabs = [['personal','Personal'],['rutas','Rutas de reparto'],['tiendas','Tiendas'],['bitacora','Bitácora']];
+  const cuerpo = empTab==='rutas' ? viewRutas() : empTab==='tiendas' ? viewTiendas() : empTab==='bitacora' ? viewBitacora() : viewPersonal();
+  return `<div class="rc-wrap emp"><div class="dias filtro pv-tabs" style="padding-top:12px">${tabs.map(([k,t])=> `<button class="dia${empTab===k?' on':''}" data-et="${k}">${t}</button>`).join('')}</div>${cuerpo}</div>`;
+}
+function viewPersonal(){
+  const ls = usuarios().slice().sort((a,b)=> (usuarioActivo(b) - usuarioActivo(a)) || ROLES_ALTA.indexOf(a.rol) - ROLES_ALTA.indexOf(b.rol) || a.nombre.localeCompare(b.nombre,'es'));
+  return ls.map(u=> `<button class="cl-opt emp-u${usuarioActivo(u) ? '' : ' off'}" data-u="${esc(u.usuario)}"><span class="cl-opt-ic">${esc((u.nombre||'?').trim().charAt(0).toUpperCase())}</span><span><b>${esc(u.nombre)}${usuarioActivo(u) ? '' : ' <i class="tag-c">Baja</i>'}${u.usuario===session.usuario ? ' <i class="tag-c ok">Tú</i>' : ''}</b>
+      <small>${esc(ROLES[u.rol] || u.rol)} · usuario ${esc(u.usuario)}${asigTxt(u) ? ' · ' + esc(asigTxt(u)) : ''}${(u.pinFabrica || PIN_FABRICA.includes(u.pin)) && usuarioActivo(u) ? ' · <b class="neg">PIN de fábrica</b>' : ''}</small></span>${svg('chev')}</button>`).join('')
+    + `<div class="cr-pad"><button class="ub-b" id="empNuevo">+ Agregar empleado</button>
+      <p class="note-sm" style="text-align:left">Los ayudantes de reparto no necesitan usuario: se registran en su ruta. Por ahora el personal se guarda en este celular; con los datos compartidos en la nube (fase 2) se dará de alta una sola vez.</p></div>`;
+}
+function formEmpleado(usuario){
+  const u = usuario ? usuarios().find(x=> x.usuario===usuario) : {nombre:'', usuario:'', rol:'preventa', tel:'', activo:true, asig:''}, nuevo = !usuario;
+  let rol = u.rol, asig = u.asig || '';
+  const bg = dialogo(`<div class="emp-f"></div>`), box = bg.querySelector('.emp-f');
+  const opsAsig = ()=> rol==='chofer' ? rutas().map(r=> ['ruta:'+r.id, r.nombre]) : ['encargado','ayudante'].includes(rol) ? tiendas().map(t=> ['tienda:'+t.id, t.nombre]) : [];
+  const pintar = ()=>{ const ops = opsAsig(); if(asig && !ops.some(([k])=> k===asig)) asig = '';
+    box.innerHTML = `<h3>${nuevo ? 'Agregar empleado' : 'Editar empleado'}</h3>
+      <div class="gfield"><label for="efNom">Nombre</label><input id="efNom" maxlength="60" value="${esc(u.nombre)}" autocomplete="off"></div>
+      <div class="gfield"><label for="efUsr">Usuario (para entrar)</label><input id="efUsr" maxlength="20" value="${esc(u.usuario)}" autocapitalize="none" autocomplete="off" ${nuevo ? '' : 'disabled'}></div>
+      <div class="gfield"><label for="efTel">Teléfono</label><input id="efTel" type="tel" inputmode="tel" maxlength="15" value="${esc(u.tel||'')}" autocomplete="off"></div>
+      <div class="gfield"><label>Rol</label><div class="dias" id="efRol">${ROLES_ALTA.map(k=> `<button class="dia${rol===k?' on':''}" data-r="${k}">${ROLES[k]}</button>`).join('')}</div></div>
+      ${ops.length || ['chofer','encargado','ayudante'].includes(rol) ? `<div class="gfield"><label>${rol==='chofer' ? 'Ruta de reparto' : 'Tienda'}</label>${ops.length ? `<div class="dias" id="efAsig"><button class="dia${!asig?' on':''}" data-a="">Sin asignar</button>${ops.map(([k,t])=> `<button class="dia${asig===k?' on':''}" data-a="${k}">${esc(t)}</button>`).join('')}</div>` : `<p class="note-sm" style="text-align:left">Primero agrega ${rol==='chofer' ? 'una ruta' : 'una tienda'} en su pestaña.</p>`}</div>` : ''}
+      <p class="note-sm" style="text-align:left">${permisosTxt(rol)}</p>
+      ${nuevo ? `<div class="gfield"><label for="efPin">PIN inicial (4 a 6 números)</label><input id="efPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>` : ''}
+      ${!nuevo ? `<label class="sw-row"><span><b>Activo</b><small>Si lo das de baja ya no puede entrar; su historial se conserva.</small></span><input type="checkbox" id="efAct" ${usuarioActivo(u) ? 'checked' : ''} ${u.usuario===session.usuario ? 'disabled' : ''}></label>
+        <button class="ub-b" id="efPinCambiar">Cambiar PIN</button>` : ''}
+      <div class="error" id="efErr"></div>
+      <div class="sheet-actions"><button class="btn ghost" data-a="no">Cancelar</button><button class="btn" data-a="si">Guardar</button></div>`;
+    box.querySelectorAll('#efRol .dia').forEach(b=> b.onclick = ()=>{ guarda(); rol = b.dataset.r; pintar(); });
+    box.querySelectorAll('#efAsig .dia').forEach(b=> b.onclick = ()=>{ guarda(); asig = b.dataset.a; pintar(); });
+    box.querySelector('[data-a="no"]').onclick = ()=> bg.remove();
+    const pc = box.querySelector('#efPinCambiar'); if(pc) pc.onclick = ()=> pedirNuevoPin({titulo:'Cambiar PIN', texto:`PIN de ${esc(u.nombre)}.`, usuario:u.usuario, alGuardar:()=>{ bitacora('Cambio de PIN', u.usuario); toast('PIN actualizado'); }});
+    box.querySelector('[data-a="si"]').onclick = guardar;
+  };
+  const guarda = ()=>{ ['nombre:efNom','usuario:efUsr','tel:efTel'].forEach(x=>{ const [k,id] = x.split(':'), e = box.querySelector('#'+id); if(e) u[k] = e.value.trim(); }); };
+  const guardar = async ()=>{ guarda(); const er = box.querySelector('#efErr'), ls = usuarios();
+    const usr = (u.usuario||'').toLowerCase().replace(/\s+/g,'');
+    if(!u.nombre){ er.textContent = 'Escribe el nombre'; return; }
+    if(nuevo){
+      if(!/^[a-z0-9._-]{3,20}$/.test(usr)){ er.textContent = 'Usuario de 3 a 20 letras o números, sin espacios'; return; }
+      if(ls.some(x=> x.usuario.toLowerCase()===usr)){ er.textContent = 'Ese usuario ya existe'; return; }
+      const pin = box.querySelector('#efPin').value.trim(); if(!pinValido(pin)){ er.textContent = 'PIN de 4 a 6 números; no 1234, 0000, repetidos ni seguidos'; return; }
+      const x = {id:'u'+Date.now(), usuario:usr, nombre:u.nombre, tel:soloDigitos(u.tel), rol, asig, activo:true, alta:new Date().toISOString(), altaPor:session.usuario, ph: await hashPin(usr, pin)};
+      store.set('users', [...ls, x]); bitacora('Alta de empleado', usr, `${ROLES[rol]}${asigTxt(x) ? ' · ' + asigTxt(x) : ''}`);
+    } else {
+      const x = ls.find(z=> z.usuario===u.usuario), act = box.querySelector('#efAct')?.checked !== false;
+      if(x.rol==='admin' && (rol!=='admin' || !act) && ls.filter(z=> z.rol==='admin' && usuarioActivo(z)).length < 2){ er.textContent = 'Debe quedar al menos un administrador activo'; return; }
+      if(x.usuario===session.usuario && rol!==x.rol){ er.textContent = 'No puedes cambiar tu propio rol'; return; }
+      const cambios = [x.rol!==rol ? `rol ${ROLES[x.rol]} → ${ROLES[rol]}` : '', (x.asig||'')!==asig ? 'asignación ' + (asigTxt({asig}) || 'ninguna') : '', usuarioActivo(x)!==act ? (act ? 'reactivado' : 'baja') : ''].filter(Boolean).join(' · ');
+      Object.assign(x, {nombre:u.nombre, tel:soloDigitos(u.tel), rol, asig, activo:act}); store.set('users', ls);
+      bitacora(act ? 'Edición de empleado' : 'Baja de empleado', x.usuario, cambios);
+    }
+    bg.remove(); renderEmpleados(); toast('Empleado guardado'); };
+  pintar();
+}
+function permisosTxt(rol){
+  const m = MENU.filter(x=> x.id && (PERMISOS[rol]||[]).includes(x.id)).map(x=> x.label), a = (ACC_ROL[rol]||[]).map(k=> ACCIONES[k].toLowerCase());
+  return `<b>Ve:</b> ${m.join(', ') || '—'}. <b>Puede:</b> ${a.join(', ') || 'nada de lo sensible; cancelar, modificar, descuentos y crédito piden el PIN de un encargado'}.`;
+}
+function viewRutas(){
+  const us = usuarios();
+  return rutas().map(r=>{ const ch = us.filter(u=> u.asig==='ruta:'+r.id && usuarioActivo(u));
+    return `<button class="cl-opt emp-r${r.activa===false ? ' off' : ''}" data-r="${r.id}"><span class="cl-opt-ic">${svg('proveedores')}</span><span><b>${esc(r.nombre)}${r.activa===false ? ' <i class="tag-c">Inactiva</i>' : ''}</b>
+      <small>${r.camioneta ? esc(r.camioneta) + ' · ' : ''}chofer: ${ch.length ? ch.map(u=> esc(u.nombre)).join(', ') : '<b class="warn">sin asignar</b>'}${(r.ayudantes||[]).length ? ' · ayudante: ' + r.ayudantes.map(esc).join(', ') : ''}</small></span>${svg('chev')}</button>`; }).join('')
+    + `<div class="cr-pad"><button class="ub-b" id="rtNueva">+ Agregar ruta de reparto</button><p class="note-sm" style="text-align:left">Cada ruta tiene su camioneta, un chofer responsable y sus ayudantes. La operación por ruta (entregas, carga, cajón) llega en la fase 3.</p></div>`;
+}
+function viewTiendas(){
+  const us = usuarios();
+  return tiendas().map(t=>{ const ps = us.filter(u=> u.asig==='tienda:'+t.id && usuarioActivo(u)), enc = ps.filter(u=> u.rol==='encargado'), ay = ps.filter(u=> u.rol==='ayudante');
+    return `<button class="cl-opt emp-t${t.activa===false ? ' off' : ''}" data-t="${t.id}"><span class="cl-opt-ic">${svg('tiendas') || svg('venta')}</span><span><b>${esc(t.nombre)}${t.activa===false ? ' <i class="tag-c">Inactiva</i>' : ''}</b>
+      <small>${t.direccion ? esc(t.direccion) + ' · ' : ''}encargado: ${enc.length ? enc.map(u=> esc(u.nombre)).join(', ') : '<b class="warn">sin asignar</b>'}${ay.length ? ' · ayudantes: ' + ay.map(u=> esc(u.nombre)).join(', ') : ''}</small></span>${svg('chev')}</button>`; }).join('')
+    + `<div class="cr-pad"><button class="ub-b" id="tdNueva">+ Agregar tienda</button><p class="note-sm" style="text-align:left">El encargado y los ayudantes se asignan desde Personal. El inventario, cajón y folios por tienda llegan en la fase 4.</p></div>`;
+}
+function formRuta(id){
+  const r = id ? rutas().find(x=> x.id===id) : {nombre:`Ruta ${rutas().length + 1}`, camioneta:'', ayudantes:[], activa:true}, nueva = !id;
+  const chofs = usuarios().filter(u=> u.rol==='chofer' && usuarioActivo(u)), act = id ? (chofs.find(u=> u.asig==='ruta:'+id)?.usuario || '') : '';
+  const bg = dialogo(`<h3>${nueva ? 'Agregar ruta' : 'Editar ruta'}</h3>
+    <div class="gfield"><label for="rfNom">Nombre</label><input id="rfNom" maxlength="40" value="${esc(r.nombre)}"></div>
+    <div class="gfield"><label for="rfCam">Camioneta (placas o descripción)</label><input id="rfCam" maxlength="40" value="${esc(r.camioneta||'')}"></div>
+    <div class="gfield"><label>Chofer responsable</label>${chofs.length ? `<div class="dias" id="rfCh"><button class="dia${!act?' on':''}" data-u="">Sin asignar</button>${chofs.map(u=> `<button class="dia${act===u.usuario?' on':''}" data-u="${esc(u.usuario)}">${esc(u.nombre)}</button>`).join('')}</div>` : '<p class="note-sm" style="text-align:left">Da de alta un empleado con rol Chofer de reparto.</p>'}</div>
+    <div class="gfield"><label for="rfAy">Ayudantes (nombres, separados por coma)</label><input id="rfAy" maxlength="120" value="${esc((r.ayudantes||[]).join(', '))}"></div>
+    ${nueva ? '' : `<label class="sw-row"><span><b>Activa</b></span><input type="checkbox" id="rfAct" ${r.activa===false ? '' : 'checked'}></label>`}
+    <div class="sheet-actions"><button class="btn ghost" data-a="no">Cancelar</button><button class="btn" data-a="si">Guardar</button></div>`);
+  bg.querySelectorAll('#rfCh .dia').forEach(b=> b.onclick = ()=> bg.querySelectorAll('#rfCh .dia').forEach(x=> x.classList.toggle('on', x===b)));
+  bg.querySelector('[data-a="no"]').onclick = ()=> bg.remove();
+  bg.querySelector('[data-a="si"]').onclick = ()=>{ const nom = bg.querySelector('#rfNom').value.trim(); if(!nom){ toast('Escribe el nombre'); return; }
+    const ls = rutas(), x = nueva ? {id:'R'+Date.now(), creada:new Date().toISOString()} : ls.find(z=> z.id===id);
+    Object.assign(x, {nombre:nom, camioneta:bg.querySelector('#rfCam').value.trim(), ayudantes:bg.querySelector('#rfAy').value.split(',').map(s=> s.trim()).filter(Boolean), activa: nueva ? true : bg.querySelector('#rfAct').checked});
+    store.set('rutas', nueva ? [...ls, x] : ls);
+    const sel = bg.querySelector('#rfCh .dia.on')?.dataset.u; if(sel !== undefined){ const us = usuarios(); us.forEach(u=>{ if(u.asig==='ruta:'+x.id && u.usuario!==sel) u.asig = ''; if(u.usuario===sel) u.asig = 'ruta:'+x.id; }); store.set('users', us); }
+    bitacora(nueva ? 'Alta de ruta' : 'Edición de ruta', x.nombre); bg.remove(); renderEmpleados(); toast('Ruta guardada'); };
+}
+function formTienda(id){
+  const t = id ? tiendas().find(x=> x.id===id) : {nombre:'', direccion:'', tel:'', activa:true}, nueva = !id;
+  const bg = dialogo(`<h3>${nueva ? 'Agregar tienda' : 'Editar tienda'}</h3>
+    <div class="gfield"><label for="tfNom">Nombre</label><input id="tfNom" maxlength="40" value="${esc(t.nombre)}" placeholder="Tienda Centro"></div>
+    <div class="gfield"><label for="tfDir">Dirección</label><input id="tfDir" maxlength="120" value="${esc(t.direccion||'')}"></div>
+    <div class="gfield"><label for="tfTel">Teléfono</label><input id="tfTel" type="tel" inputmode="tel" maxlength="15" value="${esc(t.tel||'')}"></div>
+    ${nueva ? '' : `<label class="sw-row"><span><b>Activa</b></span><input type="checkbox" id="tfAct" ${t.activa===false ? '' : 'checked'}></label>`}
+    <div class="sheet-actions"><button class="btn ghost" data-a="no">Cancelar</button><button class="btn" data-a="si">Guardar</button></div>`);
+  bg.querySelector('[data-a="no"]').onclick = ()=> bg.remove();
+  bg.querySelector('[data-a="si"]').onclick = ()=>{ const nom = bg.querySelector('#tfNom').value.trim(); if(!nom){ toast('Escribe el nombre'); return; }
+    const ls = tiendas(), x = nueva ? {id:'T'+Date.now(), creada:new Date().toISOString()} : ls.find(z=> z.id===id);
+    Object.assign(x, {nombre:nom, direccion:bg.querySelector('#tfDir').value.trim(), tel:soloDigitos(bg.querySelector('#tfTel').value), activa: nueva ? true : bg.querySelector('#tfAct').checked});
+    store.set('tiendas', nueva ? [...ls, x] : ls); bitacora(nueva ? 'Alta de tienda' : 'Edición de tienda', x.nombre); bg.remove(); renderEmpleados(); toast('Tienda guardada'); };
+}
+function viewBitacora(){
+  const hoy = hoyClave(), desde = {hoy:hoy, ayer:sumaDias(hoy,-1), sem:sumaDias(hoy,-6), todo:'0'}[empBit.dia];
+  let ls = store.get('bitacora', []).filter(b=>{ const k = hoyClave(new Date(b.f)); return empBit.dia==='ayer' ? k===desde : k >= desde; });
+  const quien = [...new Set(ls.map(b=> b.u))]; if(empBit.u) ls = ls.filter(b=> b.u===empBit.u);
+  return `<div class="dias filtro pv-tabs">${[['hoy','Hoy'],['ayer','Ayer'],['sem','7 días'],['todo','Todo']].map(([k,t])=> `<button class="dia${empBit.dia===k?' on':''}" data-bd="${k}">${t}</button>`).join('')}</div>
+    ${quien.length > 1 ? `<div class="dias filtro pv-tabs"><button class="dia${!empBit.u?' on':''}" data-bu="">Todos</button>${quien.map(u=> `<button class="dia${empBit.u===u?' on':''}" data-bu="${esc(u)}">${esc((usuarios().find(x=> x.usuario===u)||{}).nombre || u)}</button>`).join('')}</div>` : ''}
+    ${ls.slice().reverse().slice(0, 300).map(b=> `<div class="cj-row bit-r"><span><b>${esc(b.acc)}${b.ref ? ' · ' + esc(b.ref) : ''}</b><small class="ir-s">${new Date(b.f).toLocaleString('es-MX',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} · ${esc(b.n)} (${esc(ROLES[b.rol] || b.rol)}) · ${esc(b.disp)}${b.det ? ' · ' + esc(b.det) : ''}${b.aut ? ` · <b class="amb">autorizó ${esc(b.aut.n)}</b>` : ''}</small></span></div>`).join('') || '<p class="muted" style="padding:12px 16px">Sin registros en este periodo.</p>'}
+    <p class="note-sm" style="text-align:left;padding:0 16px">Se registran accesos, cancelaciones, modificaciones, cambios de forma de pago, descuentos, cambios de precio, asignación de clientes, autorizaciones y cambios al personal. La bitácora es de este celular; en la fase 2 se juntará en la nube.</p>`;
+}
+function renderEmpleados(){
+  const view = document.getElementById('view'); view.innerHTML = viewEmpleados(); renderHeader();
+  document.querySelectorAll('[data-et]').forEach(b=> b.onclick = ()=>{ empTab = b.dataset.et; renderEmpleados(); });
+  document.querySelectorAll('.emp-u').forEach(b=> b.onclick = ()=> formEmpleado(b.dataset.u));
+  document.querySelectorAll('.emp-r').forEach(b=> b.onclick = ()=> formRuta(b.dataset.r));
+  document.querySelectorAll('.emp-t').forEach(b=> b.onclick = ()=> formTienda(b.dataset.t));
+  document.querySelectorAll('[data-bd]').forEach(b=> b.onclick = ()=>{ empBit.dia = b.dataset.bd; renderEmpleados(); });
+  document.querySelectorAll('[data-bu]').forEach(b=> b.onclick = ()=>{ empBit.u = b.dataset.bu; renderEmpleados(); });
+  const n = document.getElementById('empNuevo'); if(n) n.onclick = ()=> formEmpleado(null);
+  const r = document.getElementById('rtNueva'); if(r) r.onclick = ()=> formRuta(null);
+  const t = document.getElementById('tdNueva'); if(t) t.onclick = ()=> formTienda(null);
 }
 
 /* ================= Proveedores: ficha, pedido sugerido, recepción, costos, por pagar y evaluación ================= */
@@ -9322,7 +9534,7 @@ function alertaCostos(cs, despues){
     <div class="sheet-actions"><button class="btn" data-a="x">Listo</button></div>`);
   bg.querySelectorAll('.ac-ok').forEach(b=> b.onclick = ()=>{ const r = b.closest('.ac-row'), v = r2(Number(r.querySelector('.ac-in').value)||0); if(!(v > 0)) return;
     const arts = store.get('articulos', []), a = arts.find(y=> y.id===r.dataset.pid); if(!a) return;
-    a.precioAnterior = a.precio; a.precio = v; a.editado = true; a.actualizado = new Date().toISOString(); store.set('articulos', arts);
+    bitacora('Cambio de precio', nombreTicket(a), `${fmt(Number(a.precio)||0)} → ${fmt(v)} (subió el costo)`); a.precioAnterior = a.precio; a.precio = v; a.editado = true; a.actualizado = new Date().toISOString(); store.set('articulos', arts);
     r.querySelector('.ac-p').innerHTML = `<b class="pos">Precio actualizado a ${fmt(v)} ✓</b>`; });
   bg.querySelector('[data-a="x"]').onclick = ()=>{ bg.remove(); despues && despues(); };
 }
@@ -9447,7 +9659,7 @@ function renderProveedores(){
 }
 /* Avisos del día para el administrador: a quién toca pedir y pagos por vencer */
 function avisosProveedores(){
-  if(session?.rol!=='admin') return; const hoy = hoyClave(); if(store.get('avisoProvDia')===hoy) return;
+  if(!esJefe()) return; const hoy = hoyClave(); if(store.get('avisoProvDia')===hoy) return;
   const ped = nombresProv().filter(tocaPedirHoy), venc = egresosVivos().filter(e=> saldoEgreso(e) > 0.004 && e.credito?.vence && diasEntre(hoy, e.credito.vence) <= 1);
   if(!ped.length && !venc.length) return; store.set('avisoProvDia', hoy);
   toast([ped.length ? `Hoy toca pedir a ${ped.join(', ')}` : '', venc.length ? `${venc.length} ${venc.length===1?'pago a proveedor vence':'pagos a proveedores vencen'} hoy o mañana (${fmt(sumar(venc, saldoEgreso))})` : ''].filter(Boolean).join(' · '));
@@ -9466,9 +9678,9 @@ const fDia = k => (t=> t.charAt(0).toUpperCase()+t.slice(1))(kDate(k).toLocaleDa
 
 function viewCompras2(){
   if(!compDia) compDia = hoyClave();
-  const adm = session.rol==='admin', del = egresosVivos().filter(e=> e.dia===compDia && (adm || e.tipo!=='personal'));
+  const adm = esJefe(), dueno = session.rol==='admin', del = egresosVivos().filter(e=> e.dia===compDia && (dueno || e.tipo!=='personal'));
   const suma = t => sumar(del.filter(e=> e.tipo===t), e=> e.total);
-  const tabs = [['productos','Productos'],['insumo','Insumos'],['operacion','Operación'], ...(adm ? [['personal','Personal'],['porpagar','Por pagar']] : [])];
+  const tabs = [['productos','Productos'],['insumo','Insumos'],['operacion','Operación'], ...(dueno ? [['personal','Personal']] : []), ...(adm ? [['porpagar','Por pagar']] : [])];
   const pend = egresosVivos().filter(e=> saldoEgreso(e) > 0.004);
   const cuerpo = compTab==='productos' ? viewCompraProductos() : compTab==='porpagar' ? viewPorPagar() : viewFormGasto(compTab);
   return `<div class="rc-wrap comp">
@@ -9477,7 +9689,7 @@ function viewCompras2(){
       <button class="comp-dia" id="cfCal">${svg('turno')}<span><b>${fDia(compDia)}</b><small>${compDia===hoyClave() ? 'Hoy' : kDate(compDia).getFullYear()} · ${del.length} ${del.length===1?'registro':'registros'} · ${fmt(sumar(del, e=> e.total))}</small></span></button>
       <button class="icon-btn" id="cfSig" aria-label="Día siguiente" ${compDia >= hoyClave() ? 'disabled' : ''}>›</button>
     </div>
-    <div class="comp-res">${Object.entries(TIPOS_EG).filter(([k])=> adm || k!=='personal').map(([k,t])=> `<span><small>${({productos:'Productos', insumo:'Insumos', operacion:'Operación', personal:'Personal'})[k]}</small><b>${fmt(suma(k))}</b></span>`).join('')}</div>` : ''}
+    <div class="comp-res">${Object.entries(TIPOS_EG).filter(([k])=> dueno || k!=='personal').map(([k,t])=> `<span><small>${({productos:'Productos', insumo:'Insumos', operacion:'Operación', personal:'Personal'})[k]}</small><b>${fmt(suma(k))}</b></span>`).join('')}</div>` : ''}
     <div class="dias filtro">${tabs.map(([k,t])=>`<button class="dia${compTab===k?' on':''}" data-t="${k}">${t}${k==='porpagar' && pend.length ? ' · ' + pend.length : ''}</button>`).join('')}</div>
     ${cuerpo}
     ${compTab!=='porpagar' ? listaEgresosDia(del.filter(e=> e.tipo===compTab)) : ''}
@@ -9840,7 +10052,7 @@ function pagarEgreso(e, despues){
   };
 }
 function detalleEgreso(e){
-  const adm = session.rol==='admin';
+  const adm = esJefe();
   const bg = dialogo(`<h3>${esc(TIPOS_EG[e.tipo])}</h3><p class="sub">${esc(e.folio)} · ${new Date(e.fecha).toLocaleString('es-MX',{dateStyle:'medium', timeStyle:'short'})} · ${esc(e.vendedor||'')}</p>
     <dl class="meta">${e.proveedor ? `<dt>Proveedor</dt><dd>${esc(e.proveedor)}</dd>` : ''}${e.concepto ? `<dt>Concepto</dt><dd>${esc(e.concepto)}</dd>` : ''}
       <dt>Total</dt><dd>${fmt(e.total)}</dd><dt>Pago</dt><dd>${esc(e.metodo)}${e.delCajon ? ' · del cajón' : ''}</dd>
@@ -9857,7 +10069,7 @@ function detalleEgreso(e){
     texto:`${esc(e.folio)} por ${fmt(e.total)}.${e.tipo==='productos' ? ' Los productos se restan del almacén.' : ''}${e.delCajon ? ' El efectivo vuelve a contar en el cajón.' : ''}`,
     alAceptar:()=>{ e.cancelado = {fecha:new Date().toISOString(), usuario:session.usuario}; e.sincronizado = false; DB.guardar('egresos', e);
       if(e.tipo==='productos') moverStock(e.lineas.map(l=> ({ub:'almacen', pid:l.pid, cant:-l.cant})), 'compra', e.folio + ' cancelada');
-      renderCompras(); toast('Registro cancelado'); }}); };
+      bitacora('Compra o gasto cancelado', e.folio, fmt(e.total)); renderCompras(); toast('Registro cancelado'); }}); };
 }
 function elegirDia(actual, cb){
   let mes = kDate(actual); mes.setDate(1); const hoy = hoyClave(), con = new Set(egresosVivos().map(e=> e.dia));
@@ -9969,7 +10181,7 @@ function restaurarRespaldo(file){
   rd.readAsText(file);
 }
 function viewDatosCfg(){
-  const u = store.get('ultimoRespaldo', null), p = planLimpieza().resumen, adm = session.rol==='admin';
+  const u = store.get('ultimoRespaldo', null), p = planLimpieza().resumen, adm = esJefe();
   return `<div class="gform cf">
     <p class="sub">Mientras no haya sincronización en la nube, los datos viven solo en este celular. Haz un respaldo al cerrar cada día y guárdalo en Drive o mándatelo por WhatsApp.</p>
     <p class="note-sm" style="text-align:left">${u ? 'Último respaldo: ' + new Date(u).toLocaleString('es-MX',{dateStyle:'medium', timeStyle:'short'}) : '<b class="warn">Aún no hay respaldos</b>'}</p>
@@ -10436,7 +10648,7 @@ function revisarCredito(cid, monto){
 function autorizarCredito(seguir){
   const t = ticket(), mot = revisarCredito(t.cliente.id, totalTicket(t));
   if(!mot.length) return seguir();
-  if(session.rol==='admin') return confirmar({titulo:'Crédito con observaciones', texto: mot.join('<br>') + '<br><br>¿Autorizas la venta a crédito?', ok:'Autorizar', alAceptar: seguir});
+  if(esJefe()) return confirmar({titulo:'Crédito con observaciones', texto: mot.join('<br>') + '<br><br>¿Autorizas la venta a crédito?', ok:'Autorizar', alAceptar: seguir});
   confirmar({titulo:'Crédito no autorizado', texto: mot.join('<br>') + '<br><br>Cobra en efectivo o tarjeta, o pide autorización al administrador.', ok:'Entendido', alAceptar:()=>{}});
 }
 
@@ -10511,7 +10723,7 @@ function viewEstadoCuenta(){
         </div>
         <div class="cr-2">
           <button class="btn ghost" id="ecProm" ${d.total>0?'':'disabled'}>${svg('star')}Promesa de pago</button>
-          ${session.rol==='admin' ? `<button class="btn ghost" id="ecCond">${svg('config')}Condiciones</button>` : `<button class="btn ghost" id="ecMapa" ${tieneUbicacion(c)?'':'disabled'}>${svg('mapa')}Cómo llegar</button>`}
+          ${esJefe() ? `<button class="btn ghost" id="ecCond">${svg('config')}Condiciones</button>` : `<button class="btn ghost" id="ecMapa" ${tieneUbicacion(c)?'':'disabled'}>${svg('mapa')}Cómo llegar</button>`}
         </div>
       </div>
     </div>
@@ -10776,7 +10988,7 @@ function dialogo(html){
   return bg;
 }
 function opcionesTicket(r){
-  const adm = session.rol==='admin';
+  const adm = esJefe();
   const bg = dialogo(`<h3>Ticket #${esc(r.folio)}</h3><p class="sub">Saldo ${fmt(r.saldo)} de ${fmt(r.total)}</p>
     <div class="cd-acts">
       <button class="btn" data-a="ab">${svg('cash')}Abonar a este ticket</button>
@@ -10822,7 +11034,7 @@ function dialogoAjuste(r){
   };
 }
 function detalleAbono(a){
-  const puedeCanc = !a.cancelado && session.rol==='admin' && (a.tipo==='ajuste' || a.turno===turnoActual()?.folio);
+  const puedeCanc = !a.cancelado && esJefe() && (a.tipo==='ajuste' || a.turno===turnoActual()?.folio);
   const bg = dialogo(`<h3>${a.tipo==='ajuste'?'Ajuste':'Abono'} #${esc(a.folio)}</h3>
     <p class="sub">${new Date(a.fecha).toLocaleString('es-MX',{dateStyle:'medium', timeStyle:'short'})} · ${esc(a.vendedor||'')}</p>
     ${a.cancelado ? `<div class="rd-banner canc"><b>CANCELADO</b><span>${new Date(a.cancelado.fecha).toLocaleString('es-MX',{dateStyle:'short', timeStyle:'short'})} por ${esc(a.cancelado.vendedor||'')}</span></div>` : ''}
@@ -10839,7 +11051,7 @@ function detalleAbono(a){
       ${puedeCanc ? `<button class="btn ghost danger-o" data-a="canc">Cancelar ${a.tipo==='ajuste'?'ajuste':'abono'}</button>` : ''}
       <button class="btn ghost" data-a="x">Cerrar</button>
     </div>
-    ${!a.cancelado && session.rol==='admin' && !puedeCanc ? `<p class="note-sm">Solo se cancelan abonos del turno abierto, para no descuadrar cortes cerrados.</p>` : ''}`);
+    ${!a.cancelado && esJefe() && !puedeCanc ? `<p class="note-sm">Solo se cancelan abonos del turno abierto, para no descuadrar cortes cerrados.</p>` : ''}`);
   bg.querySelector('[data-a="x"]').onclick = ()=> bg.remove();
   const imp = bg.querySelector('[data-a="imp"]'); if(imp) imp.onclick = ()=> imprimirRecibo(a);
   const cc = bg.querySelector('[data-a="canc"]');
@@ -11018,8 +11230,8 @@ function go(id){
   document.querySelector('main').classList.toggle('flush', esVenta);
   view.classList.toggle('wide', esVenta);
   document.querySelector('.popover')?.remove();
-  document.querySelector('main').classList.toggle('flush', esVenta || ['recibos','clientes','config','articulos','catalogo','mapa','geocerca','creditos','inventario','informes','compras','proveedores'].includes(id));
-  view.classList.toggle('wide', esVenta || ['recibos','clientes','config','articulos','catalogo','mapa','geocerca','creditos','inventario','informes','compras','proveedores'].includes(id));
+  document.querySelector('main').classList.toggle('flush', esVenta || ['recibos','clientes','config','articulos','catalogo','mapa','geocerca','creditos','inventario','informes','compras','proveedores','empleados'].includes(id));
+  view.classList.toggle('wide', esVenta || ['recibos','clientes','config','articulos','catalogo','mapa','geocerca','creditos','inventario','informes','compras','proveedores','empleados'].includes(id));
   if(id==='turno'){ if(!turnoActual() && turnoVista==='tesoreria') turnoVista = 'resumen'; view.innerHTML = viewTurno(); bindTurno(); renderHeader(); }
   else if(id==='recibos'){ reciboSel = null; reciboCli = null; renderRecibos(); }
   else if(id==='clientes'){ cliVista = 'inicio'; cliSel = null; cliDesde = null; renderClientes(); }
@@ -11029,6 +11241,7 @@ function go(id){
   else if(id==='mapa'){ mapaDia = null; renderMapa(); }
   else if(id==='geocerca'){ geoDia = hoyClave(); geoDisp = ''; renderGeocerca(); }
   else if(id==='compras'){ compDia = compDia || hoyClave(); renderCompras(); }
+  else if(id==='empleados'){ empTab = 'personal'; renderEmpleados(); }
   else if(id==='proveedores'){ provVista = 'lista'; provSel = null; provSug = null; renderProveedores(); }
   else if(id==='informes'){ infTab = 'resumen'; infAbierto = null; renderInformes(); }
   else if(id==='inventario'){ invVista = 'inicio'; invBorr = null; invQ = ''; invFiltro = 'todos'; cargaDia = null; cargaFuentes = {ped:false, ruta:false}; renderInventario(); }
@@ -11047,21 +11260,25 @@ let rolElegido = 'vendedor';
 document.querySelectorAll('.role').forEach(b=> b.onclick = ()=>{
   rolElegido = b.dataset.role;
   document.querySelectorAll('.role').forEach(x=>x.classList.toggle('on', x===b));
-  const sugerido = store.get('users', []).find(x=>x.rol===rolElegido);
+  const sugerido = store.get('users', []).find(x=> usuarioActivo(x) && (rolElegido==='admin' ? x.rol==='admin' : x.rol!=='admin'));
   if(sugerido) document.getElementById('user').value = sugerido.usuario;
   document.getElementById('pin').value = '';
   document.getElementById('loginError').textContent = '';
   document.getElementById('pin').focus();
 });
 
-function intentarLogin(){
+async function intentarLogin(){
   const u = document.getElementById('user').value.trim().toLowerCase();
   const p = document.getElementById('pin').value.trim();
   const err = document.getElementById('loginError');
-  const found = store.get('users', []).find(x=>x.usuario.toLowerCase()===u && x.pin===p);
+  const cand = store.get('users', []).find(x=> x.usuario.toLowerCase()===u);
+  const found = cand && await pinCorrecto(cand, p) ? cand : null;
   if(!found){ err.textContent = 'Usuario o PIN incorrecto'; return; }
+  if(!usuarioActivo(found)){ err.textContent = 'Este usuario está dado de baja'; return; }
   err.textContent = '';
+  if(found.pin != null){ try{ await fijarPin(found.usuario, p); }catch(_){} }
   session = {usuario:found.usuario, nombre:found.nombre, rol:found.rol};
+  bitacora('Inicio de sesión', '', PERMISOS[found.rol] ? '' : 'rol sin permisos');
   store.set('session', session);
   enterApp();
 }
@@ -11075,8 +11292,9 @@ function enterApp(){
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('whoName').textContent = session.nombre;
-  document.getElementById('whoRole').textContent = session.rol==='admin' ? 'Administrador' : 'Vendedor';
+  document.getElementById('whoRole').textContent = ROLES[session.rol] || session.rol;
   setTimeout(avisoNovedades, 900);
+  setTimeout(()=>{ try{ revisarPinFabrica(); }catch(_){} }, 1500);
   setTimeout(()=>{ try{ avisosProveedores(); }catch(_){} }, 6000);
   setTimeout(()=>{ try{ revisarVales(); }catch(_){} }, 4000);
   updateShiftPill();
@@ -11087,7 +11305,8 @@ function enterApp(){
 }
 
 document.getElementById('logoutBtn').onclick = ()=>{
-  session = null; store.del('session');
+  bitacora('Cierre de sesión');
+  session = null; store.del('session'); actualizarHintLogin();
   document.getElementById('pin').value = '';
   document.getElementById('app').classList.add('hidden');
   document.getElementById('login').classList.remove('hidden');
@@ -11143,7 +11362,8 @@ scrim.onclick = closeDrawer;
   window.addEventListener('popstate', ()=>{
     if(saliendo) return;
     try{ history.pushState({mk:1}, ''); }catch(_){}
-    const capa = [...document.querySelectorAll('.sheet-bg, .cat-modal, .popover')].pop();
+    const capa = [...document.querySelectorAll('.sheet-bg:not(.fijo), .cat-modal, .popover')].pop();
+    if(document.querySelector('.sheet-bg.fijo')) return;
     if(capa){ const x = capa.querySelector('.cl-close, [data-a="no"], [data-a="x"]'); if(x) x.click(); if(capa.isConnected) capa.remove(); return; }
     if(drawer.classList.contains('on')){ closeDrawer(); return; }
     const app = document.getElementById('app');
@@ -11258,6 +11478,7 @@ function unirClientesDup(){
 DB.init().then(()=>{
   migrarVersiones();
   try{ unirClientesDup(); }catch(e){ console.warn('unir clientes', e); }
+  try{ actualizarHintLogin(); }catch(_){}
   /* Cotizaciones emitidas en versiones anteriores (solo resumen) pasan al historial */
   const viejas = store.get('cotizacionesEmitidas', []);
   if(viejas.length){ viejas.forEach(v=>{ if(!DB.cotizaciones.some(c=> c.folio===v.folio)) DB.guardar('cotizaciones', {id:v.folio, folio:v.folio, nombre:v.nombre, para:v.para||'', vigencia:7, lineas:[], total:v.total, fecha:v.fecha, envios:1, referencia:false, usuario:v.usuario}); }); store.del('cotizacionesEmitidas'); }
