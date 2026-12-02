@@ -232,6 +232,11 @@ header.cab{box-shadow:0 1px 0 #D5DDE8}
 .sol-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sol-mot{display:flex;gap:8px;margin-top:4px}.sol-mot button{flex:1;padding:10px 8px;border-radius:12px;border:1px solid #C9D6E8;background:#EEF3F9;color:var(--brand);font-weight:600;font-size:.88rem}
 .sol-mot button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+.cred-ban{background:#E8EEF6!important;color:#041637!important;border:1px solid #C9D6E8!important}.cred-ban.venc{background:#FDECEC!important;color:#991B1B!important;border-color:#F5C2C2!important}
+.cr-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.cr-res>div{background:#F4F7FB;border:1px solid #D5DDE8;border-radius:12px;padding:10px;text-align:center}.cr-res small{display:block;color:#64748B}.cr-res b{font-size:1.25rem;color:#041637}.cr-res .venc b{color:#DC2626}
+.cr-tk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #E6ECF3}.cr-tk small{display:block;color:#64748B;font-size:.8rem}.cr-tk>span:last-child{text-align:right}.cr-tk.venc b{color:#DC2626}
+.sol-e{font-size:.75rem;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -682,12 +687,13 @@ async function refrescarCliNube(){ if(!tok) return; try{ const {m, db} = await c
 function guardarEnHistorial(o){ const l = misPedidos().filter(x=> x.id!==o.id); l.unshift(o); ls.set(K + '_pedidos', l.slice(0, 30)); pintarBotonMis(); }
 function pintarBotonMis(){ const el = document.getElementById('misPed'); if(!el) return; const n = misPedidos().length;
   const va = valeActivo();
-  el.innerHTML = va ? `<button class="vale-ban" id="btnVale">🎟️ Tienes un vale de <b>${fmt(va.m)}</b> para tu próximo pedido${va.v ? ` · vence ${new Date(va.v + 'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}` : ''}</button>` : '';
+  el.innerHTML = credBanner() + (va ? `<button class="vale-ban" id="btnVale">🎟️ Tienes un vale de <b>${fmt(va.m)}</b> para tu próximo pedido${va.v ? ` · vence ${new Date(va.v + 'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}` : ''}</button>` : '');
   const ocultoHasta = Number(ls.get('mkcat_instOculto', 0)) || 0;
   if(puedeInstalar() && Date.now() > ocultoHasta) el.insertAdjacentHTML('beforeend', `<div class="inst-ban"><button id="btnInst"><span>📲</span><span><b>Instala la app</b><small>Pide más rápido y participa por vales de descuento</small></span><i>Instalar</i></button><button class="inst-x" id="btnInstX" aria-label="Ocultar">✕</button></div>`);
   const bi = el.querySelector('#btnInst'); if(bi) bi.onclick = instalar;
   const bx = el.querySelector('#btnInstX'); if(bx) bx.onclick = ()=>{ ls.set('mkcat_instOculto', Date.now() + 3*864e5); pintarBotonMis(); };
   const bv = el.querySelector('#btnVale'); if(bv) bv.onclick = verVales;
+  const bc = el.querySelector('#btnCred'); if(bc) bc.onclick = verCreditos;
   const dot = document.getElementById('menuDot'); if(dot) dot.style.display = (puedeInstalar() || valesPorActivar().length) ? 'block' : 'none'; }
 async function verMisPedidos(){
   await refrescarCliNube(); pintarBotonMis();
@@ -789,6 +795,7 @@ async function cargar(){
   asegurarUrlInstalable();
   aplicarSurtido();
   pintar();
+  if(tok) cargarCreditos();
 }
 function pintar(){
   if(modo==='dev') return pintarDev();
@@ -978,8 +985,8 @@ function pdfPedido(p, total){
 
 
 /* ===== Versión del catálogo ===== */
-const CAT_V = '3.7';
-const CAT_NOV = [['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
+const CAT_V = '3.8';
+const CAT_NOV = [['3.8', 'Mis créditos: si Merkalimentos te lo habilita, ves tu saldo, lo vencido, tus tickets por pagar y tus abonos; avisas tu pago con foto del comprobante y te llega un aviso cuando se registra y antes de que venza'], ['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
   ['1.7', 'Menú lateral, vales de descuento y escanear QR'], ['1.6', 'App instalable, compartir con encargado o familiar, aviso de visita y precio sugerido'], ['1.5', 'Mis pedidos con seguimiento de entrega']];
 /* ===== Devoluciones ===== */
 let devC = ls.get(K + '_dev', {});   /* {id: {q, mot, cad}} */
@@ -1208,11 +1215,11 @@ function abrirMenu(){
   const h = document.createElement('div'); h.className = 'hoja lat';
   h.innerHTML = `<div class="lat-pan"><div class="lat-cab"><b>${esc(CLI ? (CLI.t || CLI.n) : 'Cliente consentido')}<i class="lat-v">v${CAT_V}</i></b><small>${MID && ACC ? esc(ACC.n) + ' · ' + esc(String(ACC.rol).toLowerCase()) : CLI ? esc(CLI.n) : 'Merkalimentos'}</small></div>
     ${it('cat', '🛒', 'Catálogo')}${esFS() && D && (D.todos || D.productos).some(p=> p.cn === 'f' || p.cn === 'a') ? it('surt', SURT === 'fs' ? '🏪' : '🍳', SURT === 'fs' ? 'Ver catálogo de tiendita' : 'Ver mi catálogo Foodservice') : ''}${it('mis', '📋', 'Mis pedidos', n ? `<i>${n}</i>` : '')}${tok ? it('vales', '🎟️', 'Mis vales', va ? `<i class="v">${fmt(va.m)}</i>` : pa ? `<i class="a">${pa}</i>` : '') : ''}
-    ${tok ? it('sol', '📸', 'Pídenos un producto') : ''}${tok ? it('dev', '↩️', 'Agregar devolución', nDev() ? `<i>${nDev()}</i>` : '') : ''}${tok ? it('qr', '📷', 'Escanear QR') : ''}${esDueno() && CLI ? it('acc', '👥', 'Compartir mi catálogo') : ''}${tok && ['apagados','permitidos'].includes(estadoAvisos()) ? it('av', '🔔', 'Activar avisos', '<i class="a">!</i>') : ''}${puedeInstalar() ? it('inst', '📲', 'Instalar app', '<i class="a">!</i>') : ''}
+    ${tok && CRED ? it('cred', '💳', 'Mis créditos', CRED.venc > 0.004 ? '<i>!</i>' : '') : ''}${tok ? it('sol', '📸', 'Pídenos un producto') : ''}${tok ? it('dev', '↩️', 'Agregar devolución', nDev() ? `<i>${nDev()}</i>` : '') : ''}${tok ? it('qr', '📷', 'Escanear QR') : ''}${esDueno() && CLI ? it('acc', '👥', 'Compartir mi catálogo') : ''}${tok && ['apagados','permitidos'].includes(estadoAvisos()) ? it('av', '🔔', 'Activar avisos', '<i class="a">!</i>') : ''}${puedeInstalar() ? it('inst', '📲', 'Instalar app', '<i class="a">!</i>') : ''}
     ${!tok && !MID ? it('vinc', '🔗', 'Vincular mi catálogo') : ''}${it('wa', '💬', 'Escribir a Merkalimentos')}<div class="lat-sep"></div>${it('cfg', '⚙️', 'Configuración')}${it('salir', '✕', 'Salir')}</div>`;
   h.onclick = e=>{ if(e.target===h) h.remove(); };
   document.body.appendChild(h); requestAnimationFrame(()=> h.classList.add('on'));
-  h.querySelectorAll('[data-l]').forEach(b=> b.onclick = ()=>{ h.remove(); ({cat:()=>{ modo = 'ver'; pintar(); window.scrollTo({top:0, behavior:'smooth'}); }, surt:cambiarSurtido, sol:pidenosProducto, vinc:vincularCatalogo, mis:verMisPedidos, vales:verVales, dev:abrirDevolucion, qr:escanearQR, acc:verAccesos, inst:instalar, av:activarAvisos,
+  h.querySelectorAll('[data-l]').forEach(b=> b.onclick = ()=>{ h.remove(); ({cat:()=>{ modo = 'ver'; pintar(); window.scrollTo({top:0, behavior:'smooth'}); }, surt:cambiarSurtido, cred:verCreditos, sol:pidenosProducto, vinc:vincularCatalogo, mis:verMisPedidos, vales:verVales, dev:abrirDevolucion, qr:escanearQR, acc:verAccesos, inst:instalar, av:activarAvisos,
     wa:()=> escribirMerka(wa), cfg:verConfig, salir:preguntarSalir})[b.dataset.l](); });
 }
 function verConfig(){
@@ -1346,6 +1353,70 @@ async function refrescarSols(){
   try{ const {m, db} = await conLimite(nube(), 8000);
     await conLimite(Promise.all(pend.map(async x=>{ const d = await m.getDoc(m.doc(db, 'solicitudes', x.id)); if(d.exists()){ const o = d.data(); if(o.estado !== x.estado || (o.r || '') !== (x.r || '')){ x.estado = o.estado; x.r = o.r || ''; cambio = true; } } })), 10000);
     if(cambio) ls.set(K + '_sols', ls2); }catch(_){}
+  return cambio;
+}
+/* ===== Mis créditos (solo clientes habilitados por Merkalimentos) ===== */
+let CRED = ls.get(K + '_cred', null);
+async function cargarCreditos(){
+  if(!tok) return; try{ const {m, db} = await conLimite(nube(), 8000); const d = await conLimite(m.getDoc(m.doc(db, 'creditos', tok)), 8000);
+    CRED = d.exists() && !d.data().off ? d.data() : null; ls.set(K + '_cred', CRED); pintarBotonMis(); }catch(_){}
+}
+function credBanner(){
+  if(!CRED || !(CRED.saldo > 0.004)) return '';
+  const hoy = hoyK(), en2 = (()=>{ const d = new Date(); d.setDate(d.getDate() + 2); return d.toISOString().slice(0,10); })();
+  if(CRED.venc > 0.004) return `<button class="vale-ban cred-ban venc" id="btnCred">💳 Tienes <b>${fmt(CRED.venc)}</b> vencido · toca para ver el detalle</button>`;
+  if(CRED.prox && CRED.prox <= en2) return `<button class="vale-ban cred-ban" id="btnCred">💳 Tu próximo pago vence el <b>${fCorta(CRED.prox)}</b> · saldo ${fmt(CRED.saldo)}</button>`;
+  return '';
+}
+const EST_PAGO = {Nuevo:['Enviado','#3D5A80','#E8EEF6'], Registrado:['Abono registrado ✓','#2F7A22','#E8F5E3'], Descartado:['No confirmado','#B91C1C','#FDECEC']};
+function verCreditos(){
+  const C = CRED; if(!C) return toast('No tienes créditos activos');
+  const hoy = hoyK();
+  const h = hoja(`<h3>💳 Mis créditos</h3><p class="sub">Actualizado ${new Date(C.act).toLocaleString('es-MX',{day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})} · plazo de ${C.plazo} días</p>
+    <div class="cr-res"><div><small>Saldo total</small><b>${fmt(C.saldo)}</b></div><div class="${C.venc > 0.004 ? 'venc' : ''}"><small>Vencido</small><b>${fmt(C.venc)}</b></div></div>
+    ${C.tk.length ? `<div class="cfg-c"><h4>Tickets por pagar</h4>${C.tk.map(x=>{ const v = x.v && x.v < hoy;
+      return `<div class="cr-tk${v ? ' venc' : ''}"><span><b>#${esc(x.f)}</b><small>${fCorta(x.d)} · total ${fmt(x.tot)}${x.ab > 0.004 ? ' · abonado ' + fmt(x.ab) : ''}</small></span><span><b>${fmt(x.s)}</b><small>${x.v ? (v ? 'venció ' : 'vence ') + fCorta(x.v) : ''}</small></span></div>`; }).join('')}</div>` : '<p class="sub" style="text-align:center">🎉 No tienes saldo pendiente.</p>'}
+    ${C.ab.length ? `<div class="cfg-c"><h4>Últimos abonos</h4>${C.ab.map(a=> `<div class="cr-tk"><span><b>${fmt(a.m)}</b><small>${fCorta(a.d)} · ${esc(a.met)}</small></span><span><small>#${esc(a.f)}</small></span></div>`).join('')}</div>` : ''}
+    ${C.saldo > 0.004 ? '<div class="acts"><button class="btn" id="crPague">✅ Ya pagué / avisar pago</button></div>' : ''}
+    <div id="crHist">${histPagosHTML()}</div>`);
+  const b = h.querySelector('#crPague'); if(b) b.onclick = ()=>{ h.remove(); avisarPago(); };
+  refrescarPagos().then(c=>{ if(c && document.body.contains(h)) h.querySelector('#crHist').innerHTML = histPagosHTML(); });
+  cargarCreditos();
+}
+function avisarPago(){
+  let foto = '', met = 'Transferencia';
+  const h = hoja(`<h3>Avisar mi pago</h3><p class="sub">Cuéntanos cuánto pagaste. Al confirmarlo registramos tu abono y te llega un aviso.</p>
+    <label>Monto pagado *</label><input class="field" id="apM" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="${CRED?.venc > 0.004 ? CRED.venc : ''}">
+    <label>¿Cómo pagaste?</label><div class="sol-mot" id="apMet">${['Transferencia','Depósito','Efectivo'].map((x,i)=> `<button type="button" data-v="${x}" class="${i===0?'on':''}">${x}</button>`).join('')}</div>
+    <div class="sol-foto" id="apFoto"><span>📷 Foto del comprobante (opcional)</span></div><input type="file" id="apFile" accept="image/*" hidden>
+    <label>Nota</label><input class="field" id="apN" maxlength="200" placeholder="Ej. referencia o a quién se lo entregaste">
+    <div class="acts"><button class="btn" id="apEnv">Enviar aviso</button></div>`);
+  const fi = h.querySelector('#apFile'), fb = h.querySelector('#apFoto'); fb.onclick = ()=> fi.click();
+  fi.onchange = async ()=>{ const f = fi.files && fi.files[0]; if(!f) return; fb.innerHTML = '<span>Procesando foto…</span>';
+    try{ foto = await fotoChica(f, 900); fb.innerHTML = `<img src="${foto}" alt="Comprobante"><small>Toca para cambiarla</small>`; }catch(_){ foto = ''; fb.innerHTML = '<span>No se pudo leer la foto</span>'; } };
+  h.querySelectorAll('#apMet button').forEach(b=> b.onclick = ()=>{ met = b.dataset.v; h.querySelectorAll('#apMet button').forEach(x=> x.classList.toggle('on', x===b)); });
+  const env = h.querySelector('#apEnv');
+  env.onclick = async ()=>{
+    const monto = Math.round((Number(h.querySelector('#apM').value)||0)*100)/100; if(!(monto > 0)) return toast('Escribe el monto que pagaste');
+    const id = 'PG' + Date.now().toString(36).toUpperCase() + rid(4), quien = yo(), nota = h.querySelector('#apN').value.trim();
+    env.disabled = true; env.textContent = 'Enviando…';
+    try{ const {m, db} = await conLimite(nube(), 8000);
+      await conLimite(m.setDoc(m.doc(db, 'pagos', id), {id, c:tok, cli:{n:CLI?.n || '', t:CLI?.t || '', ...(quien ? {por:quien} : {})}, monto, met, nota, foto, f:new Date().toISOString(), estado:'Nuevo', creado:m.serverTimestamp()}), 15000); }
+    catch(e){ env.disabled = false; env.textContent = 'Enviar aviso'; return toast(/permission/i.test(String(e && (e.code || e.message))) ? 'Esta función aún no está activa. Escríbenos por WhatsApp.' : 'Sin conexión: inténtalo de nuevo'); }
+    const l = ls.get(K + '_pagos', []); l.unshift({id, monto, met, f:new Date().toISOString(), estado:'Nuevo'}); ls.set(K + '_pagos', l.slice(0, 20));
+    h.remove(); toast('¡Gracias! Revisamos tu pago y te avisamos ✓');
+  };
+}
+function histPagosHTML(){
+  const l = ls.get(K + '_pagos', []); if(!l.length) return '';
+  return `<div class="cfg-c" style="margin-top:14px"><h4>Tus avisos de pago</h4>${l.slice(0, 8).map(x=>{ const e = EST_PAGO[x.estado] || EST_PAGO.Nuevo;
+    return `<div class="cr-tk"><span><b>${fmt(x.monto)}</b><small>${new Date(x.f).toLocaleDateString('es-MX',{day:'numeric', month:'short'})} · ${esc(x.met)}${x.r ? ' · ' + esc(x.r) : ''}</small></span><span class="sol-e" style="color:${e[1]};background:${e[2]}">${e[0]}</span></div>`; }).join('')}</div>`;
+}
+async function refrescarPagos(){
+  const l = ls.get(K + '_pagos', []), pend = l.filter(x=> x.estado === 'Nuevo').slice(0, 8); if(!pend.length) return false; let cambio = false;
+  try{ const {m, db} = await conLimite(nube(), 8000);
+    await conLimite(Promise.all(pend.map(async x=>{ const d = await m.getDoc(m.doc(db, 'pagos', x.id)); if(d.exists()){ const o = d.data(); if(o.estado !== x.estado){ x.estado = o.estado; x.r = o.r || ''; cambio = true; } } })), 10000);
+    if(cambio) ls.set(K + '_pagos', l); }catch(_){}
   return cambio;
 }
 /* ===== Escribir a Merkalimentos: WhatsApp o mensaje por la app (respuesta llega como aviso) ===== */
