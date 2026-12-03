@@ -11,6 +11,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;   /* mapas y otros sitios: directo a internet */
   if (url.pathname.includes('/catalogo/')) return;   /* el catálogo de clientes tiene su propio funcionamiento */
+  if (url.pathname.includes('/admin/')) return;   /* el backoffice web va directo a internet (no reemplaza la copia de la app) */
   /* Manifiesto e íconos: primero internet para que instalar y el ícono siempre usen lo más nuevo */
   if (/\.webmanifest$|icon[^/]*\.png$|logo[^/]*\.svg$/.test(url.pathname)) {
     e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { const c2 = r.clone(); caches.open(CACHE).then(c => c.put(e.request, c2)); } return r; })
