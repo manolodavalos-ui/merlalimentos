@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Manual de usuario · Merkalimentos</title>
+<link rel="icon" href="../favicon.ico">
+<!--
+  MANUAL DE USUARIO · cómo mantenerlo al día
+  - Cada versión nueva de la app (APP_VERSION) actualiza aquí el apartado que cambia, en el mismo commit.
+  - Cambia también MANUAL_VERSION (abajo, en el script) y agrega un renglón en "Historial del manual".
+  - Si una función es solo para ciertos roles, márcala con data-r="adm ger ..." (claves abajo).
+  - Claves de rol: adm Administrador, ger Gerente, pre Preventa, cho Chofer de reparto,
+    enc Encargado de tienda, ayu Ayudante de tienda, alm Almacén, ven Vendedor.
+  - Los permisos de menú salen de PERMISOS en index.html; si cambian, actualiza la tabla de Roles y los data-r.
+-->
+<style>
+:root{--brand:#3D5A80;--ink:#041637;--bg:#E6ECF3;--tint:#F4F7FB;--card:#fff;--line:#D5DDE8;--muted:#5B6B82;--ok:#2F7A22;--warn:#B45309;--warnbg:#FEF3C7;--bad:#DC2626;--chip:#E3EBF5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand:#8FB0D9;--ink:#E6ECF3;--bg:#0E1726;--tint:#152235;--card:#1A2840;--line:#2A3B57;--muted:#9AABC3;--ok:#7CC46A;--warn:#F5B94A;--warnbg:#3A2E12;--bad:#F87171;--chip:#22344F}}
+:root[data-theme="dark"]{--brand:#8FB0D9;--ink:#E6ECF3;--bg:#0E1726;--tint:#152235;--card:#1A2840;--line:#2A3B57;--muted:#9AABC3;--ok:#7CC46A;--warn:#F5B94A;--warnbg:#3A2E12;--bad:#F87171;--chip:#22344F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px 12px}
+.top{display:flex;align-items:center;gap:10px;max-width:860px;margin:0 auto}
+.top img{height:28px}
+@media (max-width:420px){.top img{display:none}}
+.top h1{font-size:1.05rem;margin:0;flex:1;line-height:1.2}
+.top h1 small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+.back{border:1.5px solid var(--line);background:var(--card);color:var(--brand);font-weight:700;border-radius:999px;padding:6px 12px;font-size:.8rem;text-decoration:none;white-space:nowrap}
+.tools{max-width:860px;margin:10px auto 0;display:flex;gap:8px}
+.tools input,.tools select{font:inherit;font-size:.95rem;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--tint);color:var(--ink);min-width:0}
+.tools input{flex:1}
+.tools select{flex:0 0 auto;max-width:44%}
+main{max-width:860px;margin:0 auto;padding:14px 16px 60px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.intro p{margin:.3em 0}
+.rolnote{display:none;background:var(--warnbg);color:var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.92rem}
+.rolnote.on{display:block}
+nav.idx{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+nav.idx a{background:var(--chip);color:var(--brand);text-decoration:none;font-weight:600;font-size:.82rem;padding:6px 10px;border-radius:999px}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(4,22,55,.05)}
+details.sec>summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;flex-direction:column;gap:5px}
+details.sec>summary::-webkit-details-marker{display:none}
+summary h2{margin:0;font-size:1.06rem;display:flex;align-items:center;gap:8px}
+summary h2::after{content:"›";margin-left:auto;color:var(--muted);font-size:1.3rem;transition:transform .15s}
+details[open]>summary h2::after{transform:rotate(90deg)}
+.where{font-size:.8rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--brand)}
+.body{padding:0 16px 14px;border-top:1px solid var(--line)}
+.body h3{font-size:.95rem;margin:14px 0 4px;color:var(--brand)}
+.body p,.body li{font-size:.94rem}
+.body ul,.body ol{padding-left:20px;margin:.3em 0}
+.body li{margin:.2em 0}
+.only{display:inline-block;font-size:.7rem;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.tip{background:var(--tint);border-left:4px solid var(--brand);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.8rem;margin:8px 0}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}
+thead th{background:var(--tint)}
+td.y{color:var(--ok);font-weight:800}
+td.n{color:var(--muted)}
+td.p{color:var(--warn);font-weight:700}
+b.k{background:var(--chip);border-radius:5px;padding:0 5px;font-weight:600}
+mark{background:#FDE68A;color:#041637;border-radius:3px}
+.hidden{display:none!important}
+.empty{display:none;text-align:center;color:var(--muted);padding:24px}
+footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
+@media print{header{position:static}.tools,nav.idx,.back{display:none}details.sec{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="../logo-merkalimentos.svg" alt="">
+    <h1>Manual de usuario<small id="mver"></small></h1>
+    <a class="back" href="../">Abrir la app</a>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar: turno, crédito, vale…" autocomplete="off">
+    <select id="rol" aria-label="Ver como">
+      <option value="">Todos los roles</option>
+      <option value="adm">Administrador</option>
+      <option value="ger">Gerente</option>
+      <option value="pre">Preventa</option>
+      <option value="cho">Chofer de reparto</option>
+      <option value="enc">Encargado de tienda</option>
+      <option value="ayu">Ayudante de tienda</option>
+      <option value="alm">Almacén</option>
+      <option value="ven">Vendedor</option>
+    </select>
+  </div>
+</header>
+
+<main>
+<div class="intro">
+  <p><b>Merkalimentos</b> es la app de venta, preventa, reparto y clientes. Funciona en el celular, aunque no haya internet, y se instala como app.</p>
+  <p>Cada apartado de este manual corresponde a una opción del menú lateral (☰). Las etiquetas azules dicen <b>qué roles</b> pueden usarlo. Elige tu rol arriba para ver solo lo tuyo.</p>
+</div>
+<div class="rolnote" id="rolnote"></div>
+<nav class="idx" id="idx"></nav>
+<div class="empty" id="empty">No se encontró nada con esa búsqueda.</div>
+
+<!-- ============ PRIMEROS PASOS ============ -->
+<details class="sec" id="inicio" data-r="adm ger pre cho enc ayu alm ven">
+<summary><h2>1. Primeros pasos</h2><span class="where">Instalar, entrar, menú y actualizaciones</span></summary>
+<div class="body">
+<h3>Abrir e instalar</h3>
+<ul>
+  <li>Abre la liga de la app en Chrome (Android) o Safari (iPhone).</li>
+  <li>Instálala para que quede como ícono: en Android, menú ⋮ → <b>Instalar app</b>; en iPhone, Compartir → <b>Agregar a inicio</b>.</li>
+  <li>Si tienes dudas, entra a Configuración → <b>Instalar la app en este celular</b>: dice si ya está instalada y los pasos según tu navegador.</li>
+</ul>
+<h3>Entrar</h3>
+<ul>
+  <li>Elige tu usuario y escribe tu <b>PIN</b> (4 a 6 números).</li>
+  <li>La primera vez, si tienes el PIN de fábrica (1234 o 0000), la app te pide cambiarlo. No se aceptan PIN fáciles como 1111 o 1234.</li>
+  <li>Para salir: menú ☰ → <b>Cerrar sesión</b>.</li>
+</ul>
+<h3>El menú</h3>
+<ul>
+  <li>Toca ☰ arriba a la izquierda. Arriba ves tu nombre, tu rol y la versión.</li>
+  <li>Las opciones con candado 🔒 no son para tu rol.</li>
+  <li>La etiqueta <b>Turno abierto / Turno cerrado</b> arriba a la derecha indica si ya puedes vender.</li>
+  <li>El botón Atrás del teléfono regresa a la pantalla anterior.</li>
+</ul>
+<h3>Actualizaciones</h3>
+<ul>
+  <li>La app se actualiza sola cuando hay internet. Para forzarlo: menú ☰ → <b>⟳ Actualizar</b>.</li>
+  <li>Después de actualizar aparece un aviso con lo nuevo. La lista completa está en Configuración → Novedades.</li>
+</ul>
+<h3>Colores</h3>
+<ul>
+  <li><b style="color:var(--ok)">Verde</b>: lo bueno (entregado, cobrado, turno abierto, día de visita).</li>
+  <li><b style="color:var(--warn)">Ámbar</b>: promociones, vales y pendientes.</li>
+  <li><b style="color:var(--bad)">Rojo</b>: adeudos, cancelados y errores.</li>
+</ul>
+<div class="tip">Sin internet puedes seguir vendiendo. Lo que hagas se sube solo en cuanto vuelva la señal.</div>
+</div>
+</details>
+
+<!-- ============ ROLES ============ -->
+<details class="sec" id="roles" data-r="adm ger pre cho enc ayu alm ven">
+<summary><h2>2. Roles y permisos</h2><span class="where">Quién ve cada apartado y quién autoriza</span></summary>
+<div class="body">
+<p>Cada persona entra con su usuario y tiene un rol. El administrador los da de alta en <a href="#empleados">Empleados</a>.</p>
+<ul>
+  <li><b>Administrador</b>: todo.</li>
+  <li><b>Gerente</b>: todo menos Configuración, Empleados y gastos personales.</li>
+  <li><b>Preventa</b>: levanta pedidos y cobra, no abre turno.</li>
+  <li><b>Chofer de reparto</b>: turno, entrega, venta en ruta, cobranza e inventario de camioneta.</li>
+  <li><b>Encargado de tienda</b>: venta en su tienda, productos, créditos, inventario y Mis tiendas.</li>
+  <li><b>Ayudante de tienda</b>: turno, venta, recibos y clientes.</li>
+  <li><b>Almacén</b>: inventario, compras y productos.</li>
+  <li><b>Vendedor</b>: rol anterior, con venta, preventa, inventario y compras.</li>
+</ul>
+<h3>Apartados por rol</h3>
+<div class="tw"><table>
+<thead><tr><th>Apartado</th><th>Adm</th><th>Ger</th><th>Pre</th><th>Cho</th><th>Enc</th><th>Ayu</th><th>Alm</th><th>Ven</th></tr></thead>
+<tbody id="matriz"></tbody>
+</table></div>
+<h3>Acciones que piden autorización</h3>
+<p>Si tu rol no tiene permiso para una de estas acciones, la app pide el <b>PIN</b> de un encargado, gerente o del administrador. Queda anotado en la bitácora quién autorizó.</p>
+<div class="tw"><table>
+<thead><tr><th>Acción</th><th>Adm</th><th>Ger</th><th>Pre</th><th>Cho</th><th>Enc</th><th>Ayu</th><th>Alm</th><th>Ven</th></tr></thead>
+<tbody id="acciones"></tbody>
+</table></div>
+<p class="where">✓ lo hace directo · PIN pide autorización · — no aplica a su menú.</p>
+</div>
+</details>
+
+<!-- ============ TURNO ============ -->
+<details class="sec" id="turno" data-r="adm ger cho enc ayu ven">
+<summary><h2>3. Turno</h2><span class="where">Menú → Turno</span></summary>
+<div class="body">
+<p>El turno es tu jornada de caja en este celular. Para usar <b>Venta</b> necesitas un turno abierto.</p>
+<h3>Abrir turno</h3>
+<ol>
+  <li>Elige qué equipo es este celular (<b>TPV1 a TPV5</b>). Si otro celular ya usa ese número, la app te avisa.</li>
+  <li>Escribe el <b>efectivo inicial</b> en caja. Si la tienda tiene fondo sugerido, aparece ya escrito.</li>
+  <li>Toca <b>Abrir turno</b>. Los pedidos programados del día pasan a "En reparto".</li>
+</ol>
+<h3>Durante el turno</h3>
+<ul>
+  <li><b>Resumen</b>: ventas netas, recibos y efectivo teórico en caja.</li>
+  <li><b>Movimientos de caja</b>: registra depósitos y pagos o salidas de efectivo con cantidad y comentario.</li>
+  <li><b>Camioneta</b>: Cargar camioneta, Agregar carga y Liquidar (si no cargas, las ventas se descuentan del almacén).</li>
+</ul>
+<h3>Cerrar turno</h3>
+<ul>
+  <li>Cuenta el efectivo y cierra. Si quedaron entregas sin hacer, la app ofrece <b>reprogramarlas</b> y avisar al cliente.</li>
+  <li>También muestra clientes de la ruta que no se visitaron.</li>
+</ul>
+<h3>Consultar turnos</h3>
+<ul>
+  <li>Pestaña <b>Consultar turnos</b>: turnos cerrados por día con calendario y su detalle.</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> Ven los <b>turnos abiertos ahora</b> de todos los equipos (efectivo y ventas en vivo), filtran por equipo y ven el <b>Corte del día</b> con el total de todos. Los demás solo ven los turnos de su celular.</li>
+</ul>
+<div class="tip">Los folios no se repiten aunque se reinstale la app. Folio = equipo-díames-consecutivo, por ejemplo 1-031201.</div>
+</div>
+</details>
+
+<!-- ============ VENTA ============ -->
+<details class="sec" id="venta" data-r="adm ger cho enc ayu ven">
+<summary><h2>4. Venta</h2><span class="where">Menú → Venta (requiere turno abierto)</span></summary>
+<div class="body">
+<h3>Hacer una venta</h3>
+<ol>
+  <li>Elige al cliente (opcional, obligatorio para crédito). El selector abre por cercanía GPS y tiene filtro por día (Todos, Lun…Dom, FS).</li>
+  <li>Toca los productos. Usa <b>− / +</b> para cantidades; los de kilo abren el teclado de peso.</li>
+  <li>Las promociones y precios especiales del cliente se aplican solos. El ticket muestra el ahorro.</li>
+  <li>Si el cliente devuelve producto, agrégalo como devolución en el ticket (se descuenta del total).</li>
+  <li>Toca <b>Cobrar</b> y elige forma de pago: <b>Efectivo, Tarjeta, Transferencia o Crédito</b>.</li>
+  <li>Se imprime el ticket (si hay impresora) y puedes enviarlo por WhatsApp.</li>
+</ol>
+<h3>Detalles al cobrar</h3>
+<ul>
+  <li><b>Crédito</b>: requiere cliente, fecha de pago y respeta su límite. Si no tienes permiso, pide PIN.</li>
+  <li><b>Transferencia</b>: envía al cliente los datos bancarios y le pide el comprobante.</li>
+  <li><b>Vale activo</b> del cliente: se descuenta solo (compra mínima $200).</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Agregar vale</b> de $10, $15 o $20 para su próxima compra (con cliente y compra mínima configurada). Se ve el saldo de vales de la semana.</li>
+  <li>Al final del ticket salen los <b>precios sugeridos</b> para que la tienda revenda.</li>
+</ul>
+<h3>Ficha del cliente</h3>
+<p>Desde la barra del cliente puedes ver su ficha: días de visita, saldo, historial y precios.</p>
+</div>
+</details>
+
+<!-- ============ PREVENTA ============ -->
+<details class="sec" id="preventa" data-r="adm ger pre cho ven">
+<summary><h2>5. Preventa</h2><span class="where">Menú → Preventa</span></summary>
+<div class="body">
+<p>Para pedidos que se entregan después. No necesita turno abierto.</p>
+<h3>Programar venta</h3>
+<p>Arma el pedido del cliente y elige la fecha de entrega. Queda como venta programada.</p>
+<h3>Ventas programadas</h3>
+<ul>
+  <li>Filtros por día (Hoy, Mañana, días o calendario) y por estado: Pendientes, Entregadas, Canceladas, Atrasadas, Todas.</li>
+  <li>En <b>Pendientes</b> ves la <b>ruta del día</b>: todos los clientes en el orden de Control de ruta. Los que tienen pedido salen resaltados (número en ámbar, rojo si está atrasado) con <b>Entregar y cobrar</b> y WhatsApp; los demás con su estado.</li>
+  <li><b>Solo ventas</b> muestra solo los pedidos (la app lo recuerda).</li>
+  <li>Abrir un pedido permite editarlo, agregar productos, reprogramar o cancelarlo.</li>
+  <li>Reprogramar atrasadas en grupo.</li>
+</ul>
+<h3>Productos a entregar</h3>
+<ul>
+  <li>Lo que hay que llevar por día o semana, por producto o por cliente, con barras de avance.</li>
+  <li>Marca lo cargado con presión larga. Compártelo como ticket para cargar la camioneta.</li>
+</ul>
+<h3>Pedidos recibidos</h3>
+<p>Lo que llega desde la app de los clientes (Cliente consentido). El número rojo en el menú indica nuevos.</p>
+<ul>
+  <li><b>Nuevos</b>: pedidos para pasar a venta o preventa, mensajes (Responder / Listo), <b>avisos de pago</b> (Registrar abono o Descartar), solicitudes de productos (Revisando, Lo conseguimos, No disponible) y devoluciones. Cada respuesta le llega como aviso al cliente.</li>
+  <li>Pedidos de clientes pausados llegan marcados con <b>Reactivar y atender</b> o <b>Atender sin reactivar</b>.</li>
+  <li><b>Atendidos</b>: resumen Cobrado / Por cobrar / Sin venta. Si un pedido quedó en un ticket sin terminar, puedes abrir el ticket o regresarlo a Nuevos.</li>
+  <li>Filtros por fecha de llegada y por día de visita.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ COTIZAR ============ -->
+<details class="sec" id="cotizar" data-r="adm ger pre enc ven">
+<summary><h2>6. Cotizar</h2><span class="where">Menú → Cotizar</span></summary>
+<div class="body">
+<ul>
+  <li>Arma una cotización igual que una venta y compártela en <b>PDF</b> con el logo.</li>
+  <li><b>Cotizaciones realizadas</b>: ver, reenviar, usar como base o eliminar.</li>
+  <li>No mueve inventario ni caja.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ RECIBOS ============ -->
+<details class="sec" id="recibos" data-r="adm ger pre cho enc ayu ven">
+<summary><h2>7. Recibos</h2><span class="where">Menú → Recibos</span></summary>
+<div class="body">
+<ul>
+  <li>Lista de tickets con búsqueda por cliente o folio. Toca uno para ver su detalle.</li>
+  <li><b>Reimprimir</b> o <b>enviar por WhatsApp</b> (imagen del ticket y estado de cuenta si es crédito).</li>
+  <li><b>Descuento por pedido incompleto</b>: genera una versión 2 del ticket; la anterior queda cancelada.</li>
+  <li><b>Modificar ticket</b>: cancela y reemplaza el original.</li>
+  <li><b>Cancelar ticket completo</b>.</li>
+  <li><b>Cambiar forma de pago</b> (incluye pasar a crédito y ajusta el saldo del cliente).</li>
+  <li>Seleccionar varios recibos e <b>imprimir su suma</b>.</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Asignar cliente</b> a una venta hecha sin cliente. Conserva folio, precios y forma de pago; queda la marca "Asignado después".</li>
+</ul>
+<div class="tip">Cancelar, modificar, descuentos y cambiar forma de pago pueden pedir PIN según tu rol (ver Roles y permisos). Todo queda en la bitácora.</div>
+</div>
+</details>
+
+<!-- ============ PRODUCTOS ============ -->
+<details class="sec" id="productos" data-r="adm ger enc alm ven">
+<summary><h2>8. Productos</h2><span class="where">Menú → Productos</span></summary>
+<div class="body">
+<ul>
+  <li>Lista con búsqueda y categorías. Toca un producto para ver su <b>ficha</b>.</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Agregar producto</b> y <b>Editar</b>: nombre, nombre en ticket (22 letras), categoría, proveedor, precio, costo (muestra el margen), foto, identificador, código de barras, por pieza o por kilo.</li>
+  <li><b>Precio sugerido a la tienda</b>: automático (20 % si cuesta menos de $30, 18 % de $30 en adelante) u otro (15, 18, 20, 25 %). Piezas por paquete para sugerir precio por pieza.</li>
+  <li><b>Promociones</b>: por volumen (precio al llegar a cierta cantidad) o por paquete. Se aplican solas en el ticket.</li>
+  <li><b>Catálogo donde aparece</b>: Tiendas, Tiendas y FS, o Solo Foodservice. También mostrar u ocultar en el catálogo de clientes.</li>
+  <li>Menú ⋮ → <b>Publicar</b> catálogo en línea.</li>
+</ul>
+<p>Los demás roles solo consultan.</p>
+</div>
+</details>
+
+<!-- ============ CATÁLOGO ============ -->
+<details class="sec" id="catalogo" data-r="adm ger pre enc ven">
+<summary><h2>9. Catálogo</h2><span class="where">Menú → Catálogo</span></summary>
+<div class="body">
+<ul>
+  <li>Muestra los productos con foto y precio para enseñarlos al cliente.</li>
+  <li>Doble toque en la foto para verla en grande.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ CLIENTES ============ -->
+<details class="sec" id="clientes" data-r="adm ger pre cho enc ayu ven">
+<summary><h2>10. Clientes</h2><span class="where">Menú → Clientes</span></summary>
+<div class="body">
+<h3>Crear cliente</h3>
+<p>Nombre, tienda, teléfono, ubicación GPS, días de visita, número en la ruta, canal (Tienda o Foodservice FS) y precios especiales.</p>
+<h3>Clientes guardados</h3>
+<ul>
+  <li>Buscar, filtrar por día, editar y ubicar en el mapa.</li>
+  <li>Ficha del cliente: días de visita, saldo, tickets, historial de pedidos (también los de la nube) y de envíos de catálogo.</li>
+  <li><b>Enviar aviso</b> al celular del cliente (por defecto "Haz tu pedido" con su próxima visita).</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Pausar cliente</b> con motivo. Deja de salir al vender, en la ruta, geocerca, envíos y avisos; conserva su historial. Filtro <b>Pausados</b> con Reactivar.</li>
+  <li><b>Eliminar</b> solo si el cliente no tiene historial; si tiene, la app ofrece pausarlo.</li>
+</ul>
+<h3>Enviar catálogo</h3>
+<ul>
+  <li>Manda a cada cliente su liga del catálogo por WhatsApp.</li>
+  <li><b>En serie</b>: a todos los clientes de un día, uno tras otro. La app pregunta si se envió antes de marcarlo.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ CONTROL DE RUTA ============ -->
+<details class="sec" id="ruta" data-r="adm ger pre cho ven">
+<summary><h2>11. Control de ruta</h2><span class="where">Menú → Control de ruta</span></summary>
+<div class="body">
+<ul>
+  <li>Mapa con los clientes del día. Colores por estado: por visitar, compró, sin compra, entregado. Marca de saldo si debe.</li>
+  <li>Incluye entregas programadas aunque el cliente sea de otro día, pendientes de ayer y clientes fuera de ruta.</li>
+  <li><b>Pendientes</b>, avance del día y botón <b>Siguiente</b> para ir al próximo cliente.</li>
+  <li><b>Ruta sugerida</b> en Google Maps.</li>
+  <li>Registrar <b>No compró</b> con motivo desde el mapa.</li>
+  <li>Las visitas hechas al día siguiente cuentan para el día original.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ CRÉDITOS ============ -->
+<details class="sec" id="creditos" data-r="adm ger pre cho enc ven">
+<summary><h2>12. Créditos y cobranza</h2><span class="where">Menú → Créditos y cobranza</span></summary>
+<div class="body">
+<ul>
+  <li>Clientes con saldo, vencido y por vencer. Filtros por estado, por día de visita y búsqueda.</li>
+  <li><b>Abonar</b>: registra el pago del cliente y baja su saldo.</li>
+  <li><b>Estado de cuenta</b> en formato ticket (imagen o impresión) y en PDF.</li>
+  <li><b>Promesas de pago</b> y su seguimiento (promesa cumplida).</li>
+  <li><b>Condiciones</b>: límite de crédito, plazo, bloquear crédito y el interruptor <b>Ver mis créditos en su app</b> (el cliente ve su saldo y puede avisar su pago con foto).</li>
+  <li><b>Cobranza</b>: mapa con la ruta de cobro.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ GEOCERCA ============ -->
+<details class="sec" id="geocerca" data-r="adm ger">
+<summary><h2>13. Geocerca</h2><span class="where">Menú → Geocerca</span></summary>
+<div class="body">
+<ul>
+  <li>Cada venta, pedido, entrega, abono y visita guarda la ubicación GPS. Con la nube se ven en vivo los de todos los celulares.</li>
+  <li>Por día y por equipo: cumplimiento de ruta, % de registros en sitio, línea de tiempo con huecos y alertas.</li>
+  <li>Radio por cliente y corrección de ubicación.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ PROVEEDORES ============ -->
+<details class="sec" id="proveedores" data-r="adm ger">
+<summary><h2>14. Proveedores</h2><span class="where">Menú → Proveedores</span></summary>
+<div class="body">
+<ul>
+  <li>Lista con por pagar, vencido, órdenes abiertas y <b>Hoy toca pedir</b>.</li>
+  <li><b>Pedido sugerido</b>: calcula cuánto pedir según la venta, existencia, lo que viene en camino y ventas programadas; crea la orden de compra y la comparte por WhatsApp.</li>
+  <li><b>Por pagar</b>: compras a crédito, vencimientos, notas de crédito y devoluciones pendientes.</li>
+  <li><b>Costos</b>: historial de costo y margen por producto.</li>
+  <li><b>Evaluación 90 días</b>: surtido, tiempos de entrega, margen, días de inventario, más vendidos.</li>
+  <li><b>Datos</b>: contacto, WhatsApp, días de pedido y entrega, mínimo, días de crédito.</li>
+  <li>Aviso diario al administrador de a quién toca pedir y qué pagos vencen.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ INVENTARIO ============ -->
+<details class="sec" id="inventario" data-r="adm ger cho enc alm ven">
+<summary><h2>15. Inventario</h2><span class="where">Menú → Inventario</span></summary>
+<div class="body">
+<ul>
+  <li>Existencias de <b>Almacén</b> y <b>Camioneta</b>, valor a costo, vendido 30 días y para cuántos días alcanza.</li>
+  <li>Por producto: <b>Agregar existencia</b>, <b>Fijar lo contado</b>, ajuste, mínimo, máximo, unidad de compra, caducidades y movimientos (kardex) con opción de deshacer.</li>
+  <li><b>Carga de camioneta</b> por día (pedidos + extra para venta en ruta) y <b>Liquidación</b>.</li>
+  <li><b>Conteos</b> de inventario.</li>
+  <li><b>Compras / recepción</b> de mercancía y <b>Por entregar</b> con faltantes por proveedor y orden de compra.</li>
+  <li><b>Devoluciones</b> a proveedor y reportes.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ COMPRAS ============ -->
+<details class="sec" id="compras" data-r="adm ger alm ven">
+<summary><h2>16. Compras</h2><span class="where">Menú → Compras</span></summary>
+<div class="body">
+<ul>
+  <li>Registrar compras por proveedor tipo ticket: lista, volumen negociado, regalos, bonificación y devolución. Calcula costo promedio.</li>
+  <li>Gastos de insumos y operación.</li>
+  <li><span class="only" data-r="adm">Solo administrador</span> Gastos personales (el gerente no los ve).</li>
+  <li>Compras a crédito con días de crédito del proveedor y cuentas por pagar.</li>
+  <li>Órdenes de compra: al recibir, marca lo que llegó, costo y caducidad, y da entrada al inventario. Muestra faltantes, sobrantes y cambios de precio, y sugiere el nuevo precio de venta si subió el costo.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ INFORMES ============ -->
+<details class="sec" id="informes" data-r="adm ger">
+<summary><h2>17. Informes</h2><span class="where">Menú → Informes</span></summary>
+<div class="body">
+<ul>
+  <li>Periodo con calendario y comparación con otro periodo.</li>
+  <li><b>Resumen</b>: ventas, utilidad neta, devoluciones, descuentos, por día de la semana, forma de pago y cobranza del periodo.</li>
+  <li><b>Productos</b>, <b>proveedores</b>, <b>clientes</b> y vista por año.</li>
+  <li><b>Compra ≥</b>: clientes por semana con promedio de compra mínimo.</li>
+  <li><b>Visitas</b>: visitas sin compra con motivo y <b>cumplimiento de ruta</b> (en su día, al día siguiente, sin visitar).</li>
+</ul>
+<div class="tip">Si hay ventas sin costo capturado, la utilidad puede verse mayor a la real.</div>
+</div>
+</details>
+
+<!-- ============ EMPLEADOS ============ -->
+<details class="sec" id="empleados" data-r="adm">
+<summary><h2>18. Empleados</h2><span class="where">Menú → Empleados</span></summary>
+<div class="body">
+<ul>
+  <li><b>Personal</b>: alta con nombre, usuario, teléfono, rol, PIN inicial y asignación a ruta o tienda. Dar de baja conserva el historial. Cambiar PIN.</li>
+  <li><b>Rutas de reparto</b>: camioneta, chofer responsable y ayudantes.</li>
+  <li><b>Tiendas</b>: alta y personal asignado (ver también Mis tiendas).</li>
+  <li><b>Bitácora</b>: quién hizo qué (accesos, cancelaciones, cambios de precio, autorizaciones, cambios al personal…).</li>
+</ul>
+<div class="tip">Siempre debe quedar al menos un administrador activo.</div>
+</div>
+</details>
+
+<!-- ============ MIS TIENDAS ============ -->
+<details class="sec" id="tiendas" data-r="adm ger enc">
+<summary><h2>19. Mis tiendas</h2><span class="where">Menú → Mis tiendas</span></summary>
+<div class="body">
+<ul>
+  <li>Panorama: tiendas activas, con turno abierto y ventas de hoy.</li>
+  <li>Tarjeta por tienda con estado (abierta con turno, en horario sin turno, cerrada, alta incompleta), encargado, ayudantes, horario, equipos y ventas de hoy.</li>
+  <li>Ficha: datos, personal, punto de venta, turnos de hoy, lista de alta, <b>Cómo llegar</b> y <b>Llamar</b>.</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Alta de tienda</b>: nombre, clave, dirección, GPS, días y horario, encargado y ayudantes, equipos TPV, impresora, cajón y fondo de caja sugerido.</li>
+  <li>El encargado solo ve su tienda.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ DISPOSITIVOS / BACKOFFICE EN MENÚ ============ -->
+<details class="sec" id="proximos" data-r="adm ger">
+<summary><h2>20. Dispositivos punto de venta y Backoffice</h2><span class="where">Menú → Dispositivos / Backoffice</span></summary>
+<div class="body">
+<ul>
+  <li>En el celular estas dos opciones aún dicen "la armamos en el siguiente paso".</li>
+  <li>Los equipos conectados se ven en Configuración → Nube → Equipos.</li>
+  <li>El backoffice se usa desde la computadora (ver <a href="#backoffice">Backoffice web</a>).</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ CONFIGURACIÓN ============ -->
+<details class="sec" id="config" data-r="adm">
+<summary><h2>21. Configuración</h2><span class="where">Menú → Configuración</span></summary>
+<div class="body">
+<ul>
+  <li><b>Manual de usuario</b>: abre este manual.</li>
+  <li><b>Instalar la app en este celular</b>: estado y pasos.</li>
+  <li><b>Promociones</b>: activar o desactivar las promociones de productos.</li>
+  <li><b>Devoluciones</b>: qué productos aceptan devolución y la política.</li>
+  <li><b>Datos y respaldo</b>: descargar respaldo y restaurar.</li>
+  <li><b>Nube</b>: cuenta de la nube, catálogo en vivo y pedidos, <b>Datos compartidos</b> (un celular principal y los demás se unen), lista de <b>Equipos</b> (versión, usuario, batería, pendientes, turno) y <b>aviso general</b> a clientes.</li>
+  <li><b>Catálogo en línea</b>: clave para publicar el catálogo.</li>
+  <li><b>Datos para transferencia</b>: banco, tarjeta, cuenta, CLABE y beneficiario (solo en este celular).</li>
+  <li><b>WhatsApp para enviar mensajes</b>: Business, normal o preguntar.</li>
+  <li><b>Vales de descuento</b>: activar, presupuesto semanal, compra mínima para dar y para usar, vigencia.</li>
+  <li><b>Novedades</b>: lista de cambios por versión.</li>
+  <li><b>Impresoras</b>: varias impresoras (Bluetooth, RawBT, navegador), modo texto o gráfico, logo, datos del ticket y cajón.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ BACKOFFICE WEB ============ -->
+<details class="sec" id="backoffice" data-r="adm ger">
+<summary><h2>22. Backoffice web (computadora)</h2><span class="where">Liga de la app terminada en /admin/</span></summary>
+<div class="body">
+<p>Entra con la cuenta de la nube y tu usuario y PIN de la app. Solo administrador o gerente (sin PIN de fábrica). La sesión dura 12 horas.</p>
+<ul>
+  <li><b>Tablero del día</b> en vivo: ventas contra la semana pasada, utilidad, cobranza, crédito, ventas por hora, ruta, ventas programadas, pedidos de la app, equipos, turnos abiertos y alertas.</li>
+  <li><b>Catálogo y precios</b>: editar precio y costo en tabla, cambios en masa (por %, monto, margen, categoría, proveedor, activo, promoción), crear productos e importar o exportar Excel. Los cambios quedan en amarillo hasta <b>Guardar</b> y llegan solos a los celulares.</li>
+  <li><b>Informes</b> por periodo con comparación y Excel completo. El gerente no ve gastos personales.</li>
+</ul>
+<p><a href="../admin/">Abrir backoffice</a></p>
+</div>
+</details>
+
+<!-- ============ CLIENTE CONSENTIDO ============ -->
+<details class="sec" id="cliente" data-r="adm ger pre cho enc ayu alm ven">
+<summary><h2>23. App del cliente (Cliente consentido)</h2><span class="where">Lo que ve el cliente con su liga</span></summary>
+<div class="body">
+<p>Cada cliente tiene su liga personal (se manda desde Clientes → Enviar catálogo). Con ella puede:</p>
+<ul>
+  <li>Ver el catálogo con <b>sus precios</b> y precio sugerido, y hacer pedidos. Los clientes FS ven su catálogo y pueden cambiar al de tiendita.</li>
+  <li><b>Mis pedidos</b> con barra de estado (recibido, programado, en reparto, entregado, cancelado).</li>
+  <li><b>Mis vales</b> y <b>Escanear QR</b> del vale del ticket.</li>
+  <li><b>Mis créditos</b> (si está activado): saldo, vencido y <b>Ya pagué</b> con foto del comprobante.</li>
+  <li><b>Devoluciones</b> de productos caducados o con defecto (8 días).</li>
+  <li><b>Pídenos un producto</b> y <b>escribir</b> a Merkalimentos.</li>
+  <li>Recibir <b>avisos</b>: recordatorio a las 6 pm del día anterior a su visita y cambios de su pedido.</li>
+  <li>Compartir acceso con un encargado o familiar (hasta 3 personas).</li>
+  <li>Instalarla como app en su celular.</li>
+</ul>
+<p>Todo lo que manda llega a Preventa → <a href="#preventa">Pedidos recibidos</a>.</p>
+</div>
+</details>
+
+<!-- ============ PROBLEMAS COMUNES ============ -->
+<details class="sec" id="faq" data-r="adm ger pre cho enc ayu alm ven">
+<summary><h2>24. Problemas comunes</h2><span class="where">Qué hacer si algo no sale</span></summary>
+<div class="body">
+<ul>
+  <li><b>No puedo vender</b>: abre turno primero (menú → Turno).</li>
+  <li><b>Una opción tiene candado</b>: no es para tu rol. Pide ayuda al administrador.</li>
+  <li><b>Me pide PIN de autorización</b>: tu rol no hace esa acción directo; un encargado, gerente o el administrador escribe su PIN.</li>
+  <li><b>No veo lo último</b>: menú → ⟳ Actualizar con internet.</li>
+  <li><b>No imprime</b>: Configuración → Impresoras, revisa que esté elegida y conectada por Bluetooth.</li>
+  <li><b>No aparece Instalar app</b>: Configuración → Instalar la app en este celular.</li>
+  <li><b>Un cliente no aparece</b>: revisa el filtro de día o si está en Pausados.</li>
+  <li><b>Encargado sin tienda</b>: el administrador lo asigna en Empleados.</li>
+</ul>
+</div>
+</details>
+
+<!-- ============ HISTORIAL DEL MANUAL ============ -->
+<details class="sec" id="historial" data-r="adm ger pre cho enc ayu alm ven">
+<summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
+<div class="body">
+<ul id="hist">
+  <li><b>0.90.0 · 3 dic 2026</b>: primera edición del manual, con todas las funciones hasta la versión 0.89.0 y el Backoffice web 1.0.</li>
+</ul>
+</div>
+</details>
+
+<footer>Merkalimentos · <span id="fver"></span></footer>
+</main>
+
+<script>
+/* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
+const MANUAL_VERSION = '0.90.0', MANUAL_FECHA = '3 de diciembre de 2026';
+const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
+const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
+/* Igual que PERMISOS en index.html */
+const MATRIZ = [
+  ['Turno','turno','adm ger cho enc ayu ven'], ['Venta','venta','adm ger cho enc ayu ven'], ['Preventa','preventa','adm ger pre cho ven'],
+  ['Cotizar','cotizar','adm ger pre enc ven'], ['Recibos','recibos','adm ger pre cho enc ayu ven'], ['Productos','productos','adm ger enc alm ven'],
+  ['Catálogo','catalogo','adm ger pre enc ven'], ['Clientes','clientes','adm ger pre cho enc ayu ven'], ['Control de ruta','ruta','adm ger pre cho ven'],
+  ['Créditos y cobranza','creditos','adm ger pre cho enc ven'], ['Geocerca','geocerca','adm ger'], ['Proveedores','proveedores','adm ger'],
+  ['Inventario','inventario','adm ger cho enc alm ven'], ['Compras','compras','adm ger alm ven'], ['Informes','informes','adm ger'],
+  ['Empleados','empleados','adm'], ['Mis tiendas','tiendas','adm ger enc'], ['Dispositivos y Backoffice','proximos','adm ger'], ['Configuración','config','adm']
+];
+/* Igual que ACC_ROL en index.html */
+const ACC = [
+  ['Cancelar tickets','adm ger enc ven'], ['Modificar tickets','adm ger enc ven'], ['Descuentos','adm ger enc ven'],
+  ['Cambiar forma de pago','adm ger cho enc ven'], ['Vender a crédito','adm ger pre cho enc ven']
+];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#mver').textContent = 'Versión ' + MANUAL_VERSION + ' · ' + MANUAL_FECHA;
+$('#fver').textContent = 'Manual actualizado a la versión ' + MANUAL_VERSION;
+$('#matriz').innerHTML = MATRIZ.map(([n, id, r]) => `<tr><td><a href="#${id}">${n}</a></td>${ORDEN.map(k => r.split(' ').includes(k) ? '<td class="y">✓</td>' : '<td class="n">·</td>').join('')}</tr>`).join('');
+const menuDe = k => MATRIZ.filter(m => m[2].split(' ').includes(k)).map(m => m[1]);
+$('#acciones').innerHTML = ACC.map(([n, r]) => `<tr><td>${n}</td>${ORDEN.map(k => {
+  const vende = ['recibos','venta','preventa'].some(x => menuDe(k).includes(x));
+  return r.split(' ').includes(k) ? '<td class="y">✓</td>' : vende ? '<td class="p">PIN</td>' : '<td class="n">—</td>';
+}).join('')}</tr>`).join('');
+const secs = $$('details.sec');
+secs.forEach(s => {
+  const r = (s.dataset.r || '').split(' ').filter(Boolean);
+  const sum = s.querySelector('summary');
+  const ch = document.createElement('div'); ch.className = 'chips';
+  ch.innerHTML = r.length === ORDEN.length ? '<span class="chip">Todos los roles</span>' : r.map(k => `<span class="chip">${ROLES[k]}</span>`).join('');
+  sum.appendChild(ch);
+});
+$('#idx').innerHTML = secs.map(s => `<a href="#${s.id}" data-for="${s.id}">${s.querySelector('h2').textContent.replace(/^\d+\.\s*/, '')}</a>`).join('');
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const d = document.getElementById(a.getAttribute('href').slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; });
+if (location.hash) { const d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') d.open = true; }
+
+/* Buscar y filtrar por rol */
+const orig = new Map();
+$$('.body').forEach(b => orig.set(b, b.innerHTML));
+function aplicar() {
+  const q = $('#q').value.trim().toLowerCase(), rol = $('#rol').value;
+  try { localStorage.setItem('mk-manual-rol', rol); } catch (_) {}
+  const nota = $('#rolnote');
+  nota.classList.toggle('on', !!rol);
+  if (rol) nota.innerHTML = `Viendo lo que puede usar <b>${$('#rol').selectedOptions[0].text}</b>.`;
+  let vis = 0;
+  secs.forEach(s => {
+    const b = s.querySelector('.body');
+    b.innerHTML = orig.get(b);
+    const okRol = !rol || (s.dataset.r || '').split(' ').includes(rol);
+    if (rol) b.querySelectorAll('[data-r]').forEach(e => { if (!e.dataset.r.split(' ').includes(rol)) (e.closest('li') || e).classList.add('hidden'); });
+    const txt = (s.querySelector('summary').textContent + ' ' + b.textContent).toLowerCase();
+    const okQ = !q || txt.includes(q);
+    const show = okRol && okQ;
+    s.classList.toggle('hidden', !show);
+    const link = document.querySelector(`#idx a[data-for="${s.id}"]`); if (link) link.classList.toggle('hidden', !okRol);
+    if (show) vis++;
+    if (q && show) {
+      s.open = true;
+      const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); const ns = []; while (w.nextNode()) ns.push(w.currentNode);
+      ns.forEach(n => { if (re.test(n.nodeValue)) { const sp = document.createElement('span'); sp.innerHTML = n.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(re, m => `<mark>${m}</mark>`); n.replaceWith(sp); } re.lastIndex = 0; });
+    }
+  });
+  $('#empty').style.display = vis ? 'none' : 'block';
+}
+let t; $('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(aplicar, 150); });
+$('#rol').addEventListener('change', aplicar);
+try { const r = new URLSearchParams(location.search).get('rol') || localStorage.getItem('mk-manual-rol'); if (r && ROLES[r]) $('#rol').value = r; } catch (_) {}
+aplicar();
+</script>
+</body>
+</html>
