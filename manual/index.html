@@ -32,7 +32,7 @@ header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px 
 .tools{max-width:860px;margin:10px auto 0;display:flex;gap:8px}
 .tools input,.tools select{font:inherit;font-size:.95rem;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--tint);color:var(--ink);min-width:0}
 .tools input{flex:1}
-.tools select{flex:0 0 auto;max-width:44%}
+.tools select{flex:0 0 auto;max-width:56%}
 main{max-width:860px;margin:0 auto;padding:14px 16px 60px}
 .intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .intro p{margin:.3em 0}
@@ -80,7 +80,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
     <a class="back" href="../">Abrir la app</a>
   </div>
   <div class="tools">
-    <input id="q" type="search" placeholder="Buscar: turno, crédito, vale…" autocomplete="off">
+    <input id="q" type="search" placeholder="Buscar…" autocomplete="off">
     <select id="rol" aria-label="Ver como">
       <option value="">Todos los roles</option>
       <option value="adm">Administrador</option>
@@ -123,9 +123,10 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <h3>El menú</h3>
 <ul>
   <li>Toca ☰ arriba a la izquierda. Arriba ves tu nombre, tu rol y la versión.</li>
-  <li>Las opciones con candado 🔒 no son para tu rol.</li>
-  <li>La etiqueta <b>Turno abierto / Turno cerrado</b> arriba a la derecha indica si ya puedes vender.</li>
-  <li>El botón Atrás del teléfono regresa a la pantalla anterior.</li>
+  <li>El menú solo muestra los apartados que tu rol puede usar.</li>
+  <li>En Turno y Venta, la etiqueta <b>Turno abierto / Turno cerrado</b> arriba a la derecha indica si ya puedes vender.</li>
+  <li>El botón Atrás del teléfono regresa un paso: de una ficha o pestaña a su lista, y de un apartado al que abriste antes. Desde tu pantalla principal (Venta o Turno; Preventa si tu rol es preventa, Inventario si es almacén) te pregunta si quieres salir.</li>
+  <li>Al entrar, primero sale el cambio de PIN (si toca) y después, uno por uno, los demás avisos.</li>
 </ul>
 <h3>Actualizaciones</h3>
 <ul>
@@ -474,9 +475,8 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>20. Dispositivos punto de venta y Backoffice</h2><span class="where">Menú → Dispositivos / Backoffice</span></summary>
 <div class="body">
 <ul>
-  <li>En el celular estas dos opciones aún dicen "la armamos en el siguiente paso".</li>
-  <li>Los equipos conectados se ven en Configuración → Nube → Equipos.</li>
-  <li>El backoffice se usa desde la computadora (ver <a href="#backoffice">Backoffice web</a>).</li>
+  <li><b>Backoffice</b> abre la página de administración (<a href="#backoffice">Backoffice web</a>) en otra pestaña; es más cómoda en la computadora.</li>
+  <li><b>Dispositivos punto de venta</b> todavía no tiene funciones: muestra el número de este celular, que se elige al abrir el turno (TPV1 a TPV5). Los equipos conectados se ven en Configuración → Nube → Equipos.</li>
 </ul>
 </div>
 </details>
@@ -542,7 +542,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <ul>
   <li><b>No puedo vender</b>: abre turno primero (menú → Turno).</li>
-  <li><b>Una opción tiene candado</b>: no es para tu rol. Pide ayuda al administrador.</li>
+  <li><b>No veo un apartado en el menú</b>: no es para tu rol. Pide ayuda al administrador.</li>
   <li><b>Me pide PIN de autorización</b>: tu rol no hace esa acción directo; un encargado, gerente o el administrador escribe su PIN.</li>
   <li><b>No veo lo último</b>: menú → ⟳ Actualizar con internet.</li>
   <li><b>No imprime</b>: Configuración → Impresoras, revisa que esté elegida y conectada por Bluetooth.</li>
@@ -558,6 +558,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.91.0 · 3 dic 2026</b>: botón Atrás, menú solo con los apartados de tu rol, avisos al entrar, Backoffice abre la página de administración y Dispositivos.</li>
   <li><b>0.90.0 · 3 dic 2026</b>: primera edición del manual, con todas las funciones hasta la versión 0.89.0 y el Backoffice web 1.0.</li>
 </ul>
 </div>
@@ -568,7 +569,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.90.0', MANUAL_FECHA = '3 de diciembre de 2026';
+const MANUAL_VERSION = '0.91.0', MANUAL_FECHA = '3 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
