@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Quiero ser cliente · Merkalimentos</title>
+<meta name="description" content="Surtimos tu tienda, fonda o restaurante a domicilio en Tuxtla y alrededores. Déjanos tus datos y te contactamos.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Merkalimentos">
+<meta property="og:title" content="Quiero ser cliente de Merkalimentos">
+<meta property="og:description" content="Surtimos tu tienda, fonda o restaurante a domicilio. Déjanos tus datos y te contactamos.">
+<meta property="og:url" content="https://manolodavalos-ui.github.io/merlalimentos/quiero/">
+<meta property="og:image" content="https://manolodavalos-ui.github.io/merlalimentos/catalogo/og.jpg">
+<link rel="icon" href="../favicon.ico">
+<style>
+:root{--bg:#F5F7FA;--card:#fff;--text:#041637;--muted:#64748B;--line:#E2E8F0;--brand:#3D5A80;--brand-2:#2C4466;--brand-soft:#E8EEF6;--ok:#2F7A22;--ok-soft:#E7F3E3;--danger:#DC2626;--wa:#1FA855}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+header img{height:46px;width:auto}
+.hero{background:var(--brand);color:#fff;border-radius:18px;padding:20px 18px;margin-bottom:14px}
+.hero h1{margin:0 0 6px;font-size:1.45rem;line-height:1.2}
+.hero p{margin:0;opacity:.92}
+.oferta{display:none;margin-top:12px;background:#fff;color:var(--brand-2);border-radius:12px;padding:10px 12px;font-weight:600}
+.puntos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.puntos li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.88rem}
+.puntos b{display:block;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:1.1rem}
+label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+.tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipo button{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--text)}
+.tipo button.on{border-color:var(--brand);background:var(--brand-soft);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-weight:700;margin-top:16px;cursor:pointer;text-decoration:none}
+.btn.wa{background:var(--wa)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--line)}
+.btn[disabled]{opacity:.6}
+.sub{color:var(--muted);font-size:.85rem}
+.err{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:10px 0 0}
+.ub{display:flex;gap:8px;align-items:center}
+.ub button{flex:0 0 auto;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;color:var(--brand)}
+.ub span{font-size:.85rem;color:var(--muted)}
+.listo{display:none;text-align:center}
+.listo .ok{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:4px auto 10px;font-size:2rem}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary small{color:var(--muted);font-weight:400}
+details ul{margin:8px 0 0;padding-left:18px;font-size:.9rem}
+details li{margin:3px 0}
+details li small{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:20px}
+@media (max-width:340px){.puntos{grid-template-columns:1fr}.hero h1{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="../logo-merkalimentos.svg" alt="Merkalimentos"></header>
+  <section class="hero">
+    <h1>Surtimos tu negocio a domicilio</h1>
+    <p>Tiendas de abarrotes, fondas, loncherías y restaurantes. Haz tu pedido por WhatsApp o desde tu celular y te lo llevamos.</p>
+    <div class="oferta" id="oferta"></div>
+  </section>
+  <ul class="puntos">
+    <li><b>Sin ir al mayoreo</b>Te lo llevamos a tu negocio.</li>
+    <li><b>Pide por WhatsApp</b>O con tu catálogo en el celular.</li>
+    <li><b>Precio de mayoreo</b>Te lo mandamos al registrarte.</li>
+    <li><b>Atención directa</b>Una persona te da seguimiento.</li>
+  </ul>
+
+  <section class="card" id="form">
+    <h2>Quiero ser cliente</h2>
+    <p class="sub" style="margin:-6px 0 4px">Déjanos tus datos y te escribimos por WhatsApp con precios y día de entrega.</p>
+    <label for="neg">Nombre del negocio *</label>
+    <input id="neg" maxlength="80" autocomplete="organization" placeholder="Ej. Abarrotes Lupita">
+    <label>Tipo de negocio *</label>
+    <div class="tipo" id="tipo"><button type="button" data-v="tienda" class="on">Tienda de abarrotes</button><button type="button" data-v="fs">Fonda o restaurante</button></div>
+    <label for="nom">Tu nombre</label>
+    <input id="nom" maxlength="60" autocomplete="name">
+    <label for="tel">WhatsApp *</label>
+    <input id="tel" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="10 dígitos">
+    <label for="cd">Ciudad o localidad *</label>
+    <select id="cd"></select>
+    <label for="col">Colonia</label>
+    <input id="col" maxlength="60">
+    <label for="dir">Dirección o referencia</label>
+    <input id="dir" maxlength="160" placeholder="Calle, número, entre qué calles">
+    <label>Ubicación del negocio</label>
+    <div class="ub"><button type="button" id="gps">📍 Usar mi ubicación</button><span id="gpsTxt">Opcional: así llegamos más fácil.</span></div>
+    <label for="nota">¿Qué productos te interesan?</label>
+    <textarea id="nota" rows="2" maxlength="300" placeholder="Opcional"></textarea>
+    <p class="err" id="err"></p>
+    <button class="btn" id="enviar">Enviar mis datos</button>
+    <a class="btn ghost" id="waDirecto" href="#" target="_blank" rel="noopener">Prefiero escribir por WhatsApp</a>
+  </section>
+
+  <section class="card listo" id="listo">
+    <div class="ok">✓</div>
+    <h2>¡Gracias! Ya tenemos tus datos</h2>
+    <p class="sub">Te escribimos pronto por WhatsApp. Si quieres adelantar, mándanos un mensaje ahora.</p>
+    <a class="btn wa" id="waListo" href="#" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+  </section>
+
+  <section class="card" id="prods" style="display:none">
+    <h2>Lo que manejamos</h2>
+    <p class="sub" style="margin:-6px 0 8px">Los precios te los mandamos al registrarte.</p>
+    <div id="secs"></div>
+  </section>
+  <footer>Merkalimentos · Tuxtla Gutiérrez, Chiapas</footer>
+</div>
+<script>
+const FB_CFG = {apiKey:'AIzaSyD3rk9iHtDDDSOW1akq_fmLMN9ElhEMJjk', authDomain:'merkalimentos-dc899.firebaseapp.com', projectId:'merkalimentos-dc899',
+  storageBucket:'merkalimentos-dc899.firebasestorage.app', messagingSenderId:'518404099139', appId:'1:518404099139:web:6f12453f8842ddc2da98f6'};
+const ZONAS0 = ['Tuxtla Gutiérrez', 'Chiapa de Corzo', 'San José Terán', 'Terán', 'Berriozábal', 'Ciudad Maya', 'Suchiapa'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const camp = (new URLSearchParams(location.search).get('c') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30);
+let WA = '529611080808', fbc = null, ubic = null, enviado = false;
+const conLimite = (p, ms)=> Promise.race([p, new Promise((_, no)=> setTimeout(()=> no(new Error('tiempo')), ms))]);
+async function nube(){ if(fbc) return fbc; const m = await import('../fb/fb-cat.js'); fbc = {m, db:m.getFirestore(m.initializeApp(FB_CFG))}; return fbc; }
+const urlWa = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
+function msgWa(){
+  const n = $('neg').value.trim(), t = document.querySelector('#tipo .on').dataset.v;
+  return enviado ? `Hola, acabo de registrar mi negocio ${n} en su página. Quiero ser cliente.` : `Hola, tengo ${t==='fs' ? 'una fonda o restaurante' : 'una tienda'}${n ? ' (' + n + ')' : ''} y quiero precios de mayoreo.`;
+}
+function pintarZonas(zs){
+  const sel = $('cd'), v = sel.value;
+  sel.innerHTML = '<option value="">Elige…</option>' + zs.map(z=> `<option>${esc(z)}</option>`).join('') + '<option value="Otra">Otra</option>';
+  if(v) sel.value = v;
+}
+pintarZonas(ZONAS0);
+function pintarProductos(d){
+  const ps = (d.productos || []).filter(p=> p && p.n && !/verdura/i.test(p.s || '') && !/verdura/i.test(p.n));
+  const secs = (d.secciones || [...new Set(ps.map(p=> p.s))]).filter(s=> s && !/verdura/i.test(s));
+  const html = secs.map(s=>{ const ls = ps.filter(p=> p.s===s); if(!ls.length) return '';
+    return `<details><summary>${esc(s)} <small>${ls.length}</small></summary><ul>${ls.map(p=> `<li>${esc(p.n)}${p.m || p.pr ? ` <small>${esc([p.m, p.pr].filter(Boolean).join(' · '))}</small>` : ''}</li>`).join('')}</ul></details>`; }).join('');
+  if(html){ $('secs').innerHTML = html; $('prods').style.display = ''; }
+}
+async function cargar(){
+  let conf = null, cat = null;
+  try{ const {m, db} = await conLimite(nube(), 8000);
+    const [a, b] = await conLimite(Promise.all([m.getDoc(m.doc(db, 'catalogo', 'mkt')), m.getDoc(m.doc(db, 'catalogo', 'general'))]), 9000);
+    conf = a.exists() ? a.data() : null; cat = b.exists() ? b.data() : null; }catch(_){}
+  if(!cat){ try{ cat = await (await fetch('../catalogo/datos.json', {cache:'no-cache'})).json(); }catch(_){} }
+  if(conf){
+    if(conf.wa) WA = String(conf.wa).replace(/\D/g, '');
+    if(conf.oferta){ $('oferta').textContent = '🎁 ' + conf.oferta; $('oferta').style.display = 'block'; }
+    if(Array.isArray(conf.zonas) && conf.zonas.length) pintarZonas(conf.zonas);
+    if(conf.activa === false){ $('form').innerHTML = '<h2>Escríbenos por WhatsApp</h2><p class="sub">Con gusto te atendemos.</p><a class="btn wa" id="waDirecto" href="#" target="_blank" rel="noopener">Escribir por WhatsApp</a>'; }
+  } else if(cat?.negocio?.wa) WA = String(cat.negocio.wa).replace(/\D/g, '');
+  if(cat) pintarProductos(cat);
+  actualizarWa();
+}
+function actualizarWa(){ const a = $('waDirecto'); if(a) a.href = urlWa(msgWa()); $('waListo').href = urlWa(msgWa()); }
+document.querySelectorAll('#tipo button').forEach(b=> b.onclick = ()=>{ document.querySelectorAll('#tipo button').forEach(x=> x.classList.toggle('on', x===b)); actualizarWa(); });
+$('neg').addEventListener('input', actualizarWa);
+$('gps').onclick = ()=>{
+  if(!navigator.geolocation){ $('gpsTxt').textContent = 'Tu celular no permite ubicar.'; return; }
+  $('gpsTxt').textContent = 'Buscando…';
+  navigator.geolocation.getCurrentPosition(p=>{ ubic = [Math.round(p.coords.latitude*1e6)/1e6, Math.round(p.coords.longitude*1e6)/1e6]; $('gpsTxt').textContent = '✓ Ubicación guardada'; },
+    ()=>{ $('gpsTxt').textContent = 'No se pudo obtener. Puedes seguir sin ella.'; }, {enableHighAccuracy:true, timeout:15000});
+};
+$('enviar').onclick = async ()=>{
+  const err = $('err'), negocio = $('neg').value.trim(), tel = $('tel').value.replace(/\D/g, '').slice(-10), ciudad = $('cd').value;
+  err.textContent = '';
+  if(!negocio){ err.textContent = 'Escribe el nombre de tu negocio.'; $('neg').focus(); return; }
+  if(tel.length !== 10){ err.textContent = 'Escribe tu WhatsApp a 10 dígitos.'; $('tel').focus(); return; }
+  if(!ciudad){ err.textContent = 'Elige tu ciudad o localidad.'; $('cd').focus(); return; }
+  const b = $('enviar'); b.disabled = true; b.textContent = 'Enviando…';
+  const id = 'W' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const d = {id, negocio, tel, tipo:document.querySelector('#tipo .on').dataset.v, ciudad, f:new Date().toISOString(), estado:'Nuevo'};
+  const nom = $('nom').value.trim(), col = $('col').value.trim(), dir = $('dir').value.trim(), nota = $('nota').value.trim();
+  if(nom) d.nombre = nom; if(col) d.colonia = col; if(dir) d.dir = dir; if(nota) d.nota = nota; if(camp) d.camp = camp; if(ubic){ d.lat = ubic[0]; d.lng = ubic[1]; }
+  try{ const {m, db} = await conLimite(nube(), 8000); await conLimite(m.setDoc(m.doc(db, 'prospectos', id), {...d, creado:m.serverTimestamp()}), 15000);
+    enviado = true; actualizarWa(); $('form').style.display = 'none'; $('listo').style.display = 'block'; window.scrollTo(0, 0);
+  }catch(e){ console.warn(e); err.textContent = 'No se pudo enviar. Revisa tu internet o escríbenos por WhatsApp.'; b.disabled = false; b.textContent = 'Enviar mis datos'; }
+};
+cargar();
+</script>
+</body>
+</html>
