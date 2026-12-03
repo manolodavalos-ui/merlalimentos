@@ -346,9 +346,14 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <ul>
   <li>Mapa con los clientes del día. Colores por estado: por visitar, compró, sin compra, entregado. Marca de saldo si debe.</li>
-  <li>Incluye entregas programadas aunque el cliente sea de otro día, pendientes de ayer y clientes fuera de ruta.</li>
-  <li><b>Pendientes</b>, avance del día y botón <b>Siguiente</b> para ir al próximo cliente.</li>
+  <li>Incluye entregas programadas aunque el cliente sea de otro día o de FS, pendientes de ayer y clientes fuera de ruta.</li>
+  <li>Pestaña <b>FS</b>: todos los clientes foodservice. Primero los que tienen venta programada (con la fecha de entrega) y después los que no tienen pedido (en morado). El día de su entrega también aparecen en la ruta de ese día.</li>
+  <li><b>Pendientes</b> y avance del día (visitados, entregas, venta y cobrado).</li>
+  <li><b>Tu avance en el mapa</b> (solo el día de hoy): la línea morada es lo que llevas recorrido hoy; la línea gris punteada es el orden propuesto para los pendientes, del más cercano al siguiente. El recorrido se guarda mientras la app está abierta, y también se marca el lugar de cada venta o visita.</li>
+  <li><b>Siguiente</b> te guía al próximo cliente: arriba del mapa sale su nombre, la distancia y los minutos, y en azul el camino por calles. Se actualiza solo al moverte o si te sales del camino. <b>Otro</b> cambia al siguiente más cercano; la ✕ quita la guía; el botón del mapa abre Google Maps. Al registrar la venta o el No compró, pasa solo al siguiente.</li>
+  <li>Sin internet el camino se muestra en línea recta con la distancia.</li>
   <li><b>Ruta sugerida</b> en Google Maps.</li>
+  <li>En la ficha del cliente en el mapa: <b>Vender</b> (abre la venta con ese cliente ya elegido; necesitas turno abierto), <b>Tomar pedido</b>, <b>Cómo llegar</b> y <b>WhatsApp</b>.</li>
   <li>Registrar <b>No compró</b> con motivo desde el mapa.</li>
   <li>Las visitas hechas al día siguiente cuentan para el día original.</li>
 </ul>
@@ -558,6 +563,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.92.0 · 3 dic 2026</b>: Control de ruta muestra tu recorrido, el orden propuesto y guía por calles al siguiente cliente, botón Vender en la ficha del cliente y pestaña FS.</li>
   <li><b>0.91.0 · 3 dic 2026</b>: botón Atrás, menú solo con los apartados de tu rol, avisos al entrar, Backoffice abre la página de administración y Dispositivos.</li>
   <li><b>0.90.0 · 3 dic 2026</b>: primera edición del manual, con todas las funciones hasta la versión 0.89.0 y el Backoffice web 1.0.</li>
 </ul>
@@ -569,7 +575,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.91.0', MANUAL_FECHA = '3 de diciembre de 2026';
+const MANUAL_VERSION = '0.92.0', MANUAL_FECHA = '3 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
