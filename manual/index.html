@@ -211,6 +211,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <h3>Hacer una venta</h3>
 <ol>
   <li>Elige al cliente (opcional, obligatorio para crédito). El selector abre por cercanía GPS y tiene filtro por día (Todos, Lun…Dom, FS).</li>
+  <li>En el selector, cada cliente muestra sus ventas programadas. Si una ya pasó su fecha de entrega sale en rojo: <b>⚠ Atrasada</b>, con la fecha, el folio y el total. Tócala para abrirla y <b>Entregar y cobrar</b>, editarla o cancelarla; con Atrás regresas al selector. El botón rojo <b>Ver clientes con pedidos atrasados</b> deja en la lista solo a esos clientes; <b>Quitar</b> vuelve a mostrar a todos.</li>
   <li>Toca los productos. Usa <b>− / +</b> para cantidades; los de kilo abren el teclado de peso.</li>
   <li>Las promociones y precios especiales del cliente se aplican solos. El ticket muestra el ahorro.</li>
   <li>Si el cliente devuelve producto, agrégalo como devolución en el ticket (se descuenta del total).</li>
@@ -586,6 +587,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.95.0 · 5 dic 2026</b>: Venta: el selector de cliente muestra los pedidos atrasados de cada cliente y el filtro Ver clientes con pedidos atrasados.</li>
   <li><b>0.94.0 · 3 dic 2026</b>: Pedidos recibidos: descontar cada devolución en una venta programada o en una venta directa.</li>
   <li><b>Catálogo 4.0 · 3 dic 2026</b>: App del cliente en celulares Huawei: fotos completas y pasos para instalar. Problemas comunes: cliente con Huawei.</li>
   <li><b>0.93.1 · 3 dic 2026</b>: Nube: al compartir datos desde el celular principal, la subida va por partes y la app sigue respondiendo; deja la app abierta hasta que diga "todo subido".</li>
@@ -602,7 +604,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.94.0', MANUAL_FECHA = '3 de diciembre de 2026';
+const MANUAL_VERSION = '0.95.0', MANUAL_FECHA = '5 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
