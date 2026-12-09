@@ -448,6 +448,12 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <ul>
   <li>Registrar compras por proveedor tipo ticket: lista, volumen negociado, regalos, bonificación y devolución. Calcula costo promedio.</li>
+  <li><span class="only" data-r="adm ger">Administrador y gerente</span> <b>Leer ticket con foto</b>: en Productos, elige al proveedor (por ejemplo Sigma) y toca <b>Leer ticket con foto</b>. Toma foto del ticket completo (si es largo, varias fotos por partes) y del ticket de devolución si lo hay, y toca <b>Leer ticket</b>. En menos de un minuto la app llena la compra sola.</li>
+  <li>Antes de pasarlo revisa cada renglón: liga cada clave del ticket con tu producto (verde = ya conocido, amarillo = ¿es este?, rojo = elegir) y cuántas piezas trae cada unidad (multiempaque de 8 = 8 piezas). La app lo recuerda para el siguiente ticket. Arriba ves si los productos y el total a pagar cuadran con el ticket.</li>
+  <li>Cómo calcula el costo real por pieza: el <b>descuento directo</b> (por ejemplo 15% en margarina y mantequilla) va en su renglón; en las <b>promociones de regalo</b> el total se reparte entre las piezas pagadas y las regaladas (7 mallas + 1 de regalo = 8); el <b>volumen negociado</b> se reparte parejo solo entre los productos sin promoción ni descuento directo.</li>
+  <li>La <b>devolución</b> del ticket es una nota de crédito: baja el pago del día y las piezas salen de tu inventario como merma, sin cambiar el costo de lo que compraste.</li>
+  <li>La <b>bonificación</b> (Cliente Excelente) baja el pago pero no el costo. Con el botón <b>Periodos</b> ves por periodo del proveedor las compras, descuentos, regalos, devoluciones y bonificación (y qué porcentaje es de lo comprado). Al cerrar un periodo aparece un aviso para revisarlo. Si el periodo no coincide, toca Cambiar fechas del periodo y cópialas de la app del proveedor.</li>
+  <li>Después de revisar toca <b>Registrar compra</b> como siempre; la forma de pago y la foto del ticket ya vienen puestas.</li>
   <li>Gastos de insumos y operación.</li>
   <li><span class="only" data-r="adm">Solo administrador</span> Gastos personales (el gerente no los ve).</li>
   <li>Compras a crédito con días de crédito del proveedor y cuentas por pagar.</li>
@@ -522,6 +528,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>Datos y respaldo</b>: descargar respaldo y restaurar.</li>
   <li><b>Nube</b>: cuenta de la nube, catálogo en vivo y pedidos, <b>Datos compartidos</b> (un celular principal y los demás se unen; la primera subida puede tardar unos minutos: deja la app abierta hasta que diga "todo subido"), lista de <b>Equipos</b> (versión, usuario, batería, pendientes, turno) y <b>aviso general</b> a clientes.</li>
   <li><b>Catálogo en línea</b>: clave para publicar el catálogo.</li>
+  <li><b>Lectura de tickets con foto</b>: clave de Claude que usa el botón Leer ticket con foto en Compras. Se saca en console.anthropic.com → API keys; cada ticket cuesta unos centavos de dólar. Con datos compartidos llega a los celulares del negocio.</li>
   <li><b>Datos para transferencia</b>: banco, tarjeta, cuenta, CLABE y beneficiario. Con datos compartidos en la nube llegan a todos los celulares; nunca se publican en el catálogo de clientes.</li>
   <li><b>WhatsApp para enviar mensajes</b>: Business, normal o preguntar.</li>
   <li><b>Vales de descuento</b>: activar, presupuesto semanal, compra mínima para dar y para usar, vigencia.</li>
@@ -588,6 +595,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.97.0 · 9 dic 2026</b>: Compras: Leer ticket con foto (Sigma y otros proveedores), costo real por pieza, devolución como nota de crédito, análisis de bonificación por periodo. Configuración: Lectura de tickets con foto.</li>
   <li><b>0.96.0 · 9 dic 2026</b>: Recibos y Venta: botón Enviar datos de transferencia por WhatsApp con el monto del ticket; los datos para transferencia se comparten entre celulares.</li>
   <li><b>0.95.0 · 5 dic 2026</b>: Venta: el selector de cliente muestra los pedidos atrasados de cada cliente y el filtro Ver clientes con pedidos atrasados.</li>
   <li><b>0.94.0 · 3 dic 2026</b>: Pedidos recibidos: descontar cada devolución en una venta programada o en una venta directa.</li>
@@ -606,7 +614,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.96.0', MANUAL_FECHA = '9 de diciembre de 2026';
+const MANUAL_VERSION = '0.97.0', MANUAL_FECHA = '9 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
