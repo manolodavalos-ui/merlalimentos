@@ -252,7 +252,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li>Marca lo cargado con presión larga. Compártelo como ticket para cargar la camioneta.</li>
 </ul>
 <h3>Pedidos recibidos</h3>
-<p>Lo que llega desde la app de los clientes (Cliente consentido). El número rojo en el menú indica nuevos.</p>
+<p>Lo que llega desde la app de los clientes (Cliente consentido). El número rojo cuenta todo lo que falta por atender (pedidos, mensajes, avisos de pago, solicitudes y devoluciones nuevas). Sale el mismo número en el menú, en el botón ☰ y en el ícono de la app del celular; los avisos de pedidos ya atendidos se quitan solos de la barra de notificaciones.</p>
 <ul>
   <li><b>Nuevos</b>: pedidos para pasar a venta o preventa, mensajes (Responder / Listo), <b>avisos de pago</b> (Registrar abono o Descartar), solicitudes de productos (Revisando, Lo conseguimos, No disponible) y devoluciones. Cada respuesta le llega como aviso al cliente.</li>
   <li><b>Devoluciones por recoger</b>: en cada una elige dónde se descuenta. <b>Venta programada</b>: escoge una venta pendiente del cliente, se abre con la devolución agregada y tocas Programar para guardar (si no tiene, puedes programar una nueva o pasar a venta directa). <b>Venta directa</b>: abre Venta con el cliente y la devolución ya cargada; agrega lo que compra y cobra. Si no eliges, se carga sola al venderle al cliente o al entregar su venta programada.</li>
@@ -595,6 +595,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.97.1 · 9 dic 2026</b>: Pedidos recibidos: el número rojo del ícono de la app, del botón ☰ y del menú ahora es el mismo y cuenta todo lo pendiente.</li>
   <li><b>0.97.0 · 9 dic 2026</b>: Compras: Leer ticket con foto (Sigma y otros proveedores), costo real por pieza, devolución como nota de crédito, análisis de bonificación por periodo. Configuración: Lectura de tickets con foto.</li>
   <li><b>0.96.0 · 9 dic 2026</b>: Recibos y Venta: botón Enviar datos de transferencia por WhatsApp con el monto del ticket; los datos para transferencia se comparten entre celulares.</li>
   <li><b>0.95.0 · 5 dic 2026</b>: Venta: el selector de cliente muestra los pedidos atrasados de cada cliente y el filtro Ver clientes con pedidos atrasados.</li>
@@ -614,7 +615,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.97.0', MANUAL_FECHA = '9 de diciembre de 2026';
+const MANUAL_VERSION = '0.97.1', MANUAL_FECHA = '9 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
