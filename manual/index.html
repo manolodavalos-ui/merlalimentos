@@ -222,8 +222,8 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <ul>
   <li><b>Crédito</b>: requiere cliente, fecha de pago y respeta su límite. Si no tienes permiso, pide PIN.</li>
   <li><b>Transferencia</b>: envía al cliente los datos bancarios y le pide el comprobante. Con <b>Enviar datos de transferencia</b> le mandas por WhatsApp solo el banco, el titular, la CLABE y el monto, listos para copiar.</li>
-  <li><b>Vale activo</b> del cliente: se descuenta solo (compra mínima $200).</li>
-  <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Agregar vale</b> de $10, $15 o $20 para su próxima compra (con cliente y compra mínima configurada). Se ve el saldo de vales de la semana.</li>
+  <li><b>Vale activo</b> del cliente: se descuenta solo <b>únicamente en pedidos que el cliente hizo desde su app</b> (compra mínima $200). En venta directa, preventa o visita no se descuenta; el ticket muestra «Tiene un vale» para que lo invites a pedir por la app.</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Agregar vale</b> de $10, $15 o $20 para su próximo pedido desde la app (con cliente y compra mínima configurada). Se ve el saldo de vales de la semana.</li>
   <li>Al final del ticket salen los <b>precios sugeridos</b> para que la tienda revenda.</li>
 </ul>
 <h3>Ficha del cliente</h3>
@@ -531,7 +531,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>Lectura de tickets con foto</b>: clave de Claude que usa el botón Leer ticket con foto en Compras. Se saca en console.anthropic.com → API keys; cada ticket cuesta unos centavos de dólar. Con datos compartidos llega a los celulares del negocio.</li>
   <li><b>Datos para transferencia</b>: banco, tarjeta, cuenta, CLABE y beneficiario. Con datos compartidos en la nube llegan a todos los celulares; nunca se publican en el catálogo de clientes.</li>
   <li><b>WhatsApp para enviar mensajes</b>: Business, normal o preguntar.</li>
-  <li><b>Vales de descuento</b>: activar, presupuesto semanal, compra mínima para dar y para usar, vigencia.</li>
+  <li><b>Vales de descuento</b>: presupuesto semanal, compra mínima para dar y para usar, vigencia en días (15 de inicio). Los vales solo se canjean en pedidos hechos desde la app del cliente, nunca en pedidos hechos desde un celular del negocio.</li>
   <li><b>Novedades</b>: lista de cambios por versión.</li>
   <li><b>Impresoras</b>: varias impresoras (Bluetooth, RawBT, navegador), modo texto o gráfico, logo, datos del ticket y cajón.</li>
 </ul>
@@ -560,7 +560,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <ul>
   <li>Ver el catálogo con <b>sus precios</b> y precio sugerido, y hacer pedidos. Los clientes FS ven su catálogo y pueden cambiar al de tiendita.</li>
   <li><b>Mis pedidos</b> con barra de estado (recibido, programado, en reparto, entregado, cancelado).</li>
-  <li><b>Mis vales</b> y <b>Escanear QR</b> del vale del ticket.</li>
+  <li><b>Mis vales</b> y <b>Escanear QR</b> del vale del ticket. El vale se descuenta solo en pedidos que el cliente hace desde la app.</li>
   <li><b>Mis créditos</b> (si está activado): saldo, vencido y <b>Ya pagué</b> con foto del comprobante.</li>
   <li><b>Devoluciones</b> de productos caducados o con defecto (8 días).</li>
   <li><b>Pídenos un producto</b> y <b>escribir</b> a Merkalimentos.</li>
@@ -595,6 +595,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.99.0 · 14 dic 2026</b>: Venta, Configuración → Vales y catálogo: los vales de descuento solo se canjean en pedidos que el cliente hace desde su app; vigencia configurable.</li>
   <li><b>0.98.0 · 10 dic 2026</b>: Recibos y Venta: un ticket largo se envía en varias imágenes (hojas) para que se lea bien en WhatsApp.</li>
   <li><b>0.97.1 · 9 dic 2026</b>: Pedidos recibidos: el número rojo del ícono de la app, del botón ☰ y del menú ahora es el mismo y cuenta todo lo pendiente.</li>
   <li><b>0.97.0 · 9 dic 2026</b>: Compras: Leer ticket con foto (Sigma y otros proveedores), costo real por pieza, devolución como nota de crédito, análisis de bonificación por periodo. Configuración: Lectura de tickets con foto.</li>
@@ -616,7 +617,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.98.0', MANUAL_FECHA = '10 de diciembre de 2026';
+const MANUAL_VERSION = '0.99.0', MANUAL_FECHA = '14 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */

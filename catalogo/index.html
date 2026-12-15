@@ -688,7 +688,7 @@ async function refrescarCliNube(){ if(!tok) return; try{ const {m, db} = await c
 function guardarEnHistorial(o){ const l = misPedidos().filter(x=> x.id!==o.id); l.unshift(o); ls.set(K + '_pedidos', l.slice(0, 30)); pintarBotonMis(); }
 function pintarBotonMis(){ const el = document.getElementById('misPed'); if(!el) return; const n = misPedidos().length;
   const va = valeActivo();
-  el.innerHTML = credBanner() + (va ? `<button class="vale-ban" id="btnVale">🎟️ Tienes un vale de <b>${fmt(va.m)}</b> para tu próximo pedido${va.v ? ` · vence ${new Date(va.v + 'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}` : ''}</button>` : '');
+  el.innerHTML = credBanner() + (va ? `<button class="vale-ban" id="btnVale">🎟️ Tienes un vale de <b>${fmt(va.m)}</b> para tu próximo pedido en la app${va.v ? ` · vence ${new Date(va.v + 'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'})}` : ''}</button>` : '');
   const ocultoHasta = Number(ls.get('mkcat_instOculto', 0)) || 0;
   if(puedeInstalar() && Date.now() > ocultoHasta) el.insertAdjacentHTML('beforeend', `<div class="inst-ban"><button id="btnInst"><span>📲</span><span><b>Instala la app</b><small>Pide más rápido y participa por vales de descuento</small></span><i>Instalar</i></button><button class="inst-x" id="btnInstX" aria-label="Ocultar">✕</button></div>`);
   const bi = el.querySelector('#btnInst'); if(bi) bi.onclick = instalar;
@@ -908,7 +908,7 @@ async function enviar(cli, nota, agregaA){
   let enNube = false;
   try{
     const {m, db} = await conLimite(nube(), 8000);
-    await conLimite(m.setDoc(m.doc(db, 'pedidos', pedido.id), {v:1, id:pedido.id, f:pedido.f, c:pedido.c, cli:{n:cli.n || '', t:cli.t || '', tel:cli.tel || '', ...(quien ? {por:quien} : {}), ...(agregaA ? {agregaA} : {}), ...(valeUsado ? {vale:valeUsado.cod} : {})},
+    await conLimite(m.setDoc(m.doc(db, 'pedidos', pedido.id), {v:1, id:pedido.id, f:pedido.f, c:pedido.c, cli:{n:cli.n || '', t:cli.t || '', tel:cli.tel || '', ...(quien ? {por:quien} : {}), ...(agregaA ? {agregaA} : {}), ...(valeUsado ? {vale:valeUsado.cod} : {}), ...(celNegocio() ? {staff:celNegocio()} : {})},
       l: lineas.map(([id, q, p, n])=> ({id, q, p, n})), nota: nota || '', total, estado:'Nuevo', creado: m.serverTimestamp()}), 10000);
     enNube = true;
     if(tok) m.setDoc(m.doc(db, 'clientesCat', tok), {ult:{id: agregaA || pedido.id, f:pedido.f, total, por: quien ? {n:quien.n, rol:quien.rol} : null}}, {merge:true}).catch(()=>{});
@@ -986,8 +986,8 @@ function pdfPedido(p, total){
 
 
 /* ===== Versión del catálogo ===== */
-const CAT_V = '4.0';
-const CAT_NOV = [['4.0', 'Celulares Huawei: las fotos de los productos se ven completas y el botón Instalar explica cómo agregar la app al inicio'], ['3.9', 'Botones de categorías un poco más grandes para tocarlos mejor en el celular'], ['3.8', 'Mis créditos: si Merkalimentos te lo habilita, ves tu saldo, lo vencido, tus tickets por pagar y tus abonos; avisas tu pago con foto del comprobante y te llega un aviso cuando se registra y antes de que venza'], ['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
+const CAT_V = '4.1';
+const CAT_NOV = [['4.1', 'Vales de descuento: se aplican solo en los pedidos que haces desde esta app'], ['4.0', 'Celulares Huawei: las fotos de los productos se ven completas y el botón Instalar explica cómo agregar la app al inicio'], ['3.9', 'Botones de categorías un poco más grandes para tocarlos mejor en el celular'], ['3.8', 'Mis créditos: si Merkalimentos te lo habilita, ves tu saldo, lo vencido, tus tickets por pagar y tus abonos; avisas tu pago con foto del comprobante y te llega un aviso cuando se registra y antes de que venza'], ['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
   ['1.7', 'Menú lateral, vales de descuento y escanear QR'], ['1.6', 'App instalable, compartir con encargado o familiar, aviso de visita y precio sugerido'], ['1.5', 'Mis pedidos con seguimiento de entrega']];
 /* ===== Devoluciones ===== */
 let devC = ls.get(K + '_dev', {});   /* {id: {q, mot, cad}} */
@@ -1099,9 +1099,13 @@ let VALES = ls.get('mkcat_vales_' + (tok || ''), {});   /* {cod: {m, v, e}} esta
 const MIN_VALE = 200, hoyK = ()=> { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const valeActivo = ()=> Object.entries(VALES).map(([cod, x])=> ({cod, ...x})).filter(x=> x.e==='activo' && (!x.v || x.v >= hoyK())).sort((a,b)=> String(a.v).localeCompare(String(b.v)))[0] || null;
 const valesPorActivar = ()=> Object.entries(VALES).filter(([,x])=> x.e==='impreso' && (!x.v || x.v >= hoyK()));
-const descVale = (base = totalCarrito()) => { const v = valeActivo(); return v && base >= MIN_VALE ? Number(v.m) || 0 : 0; };
+/* Los vales solo valen en pedidos que hace el propio cliente desde su celular: si este celular tiene la app de venta
+   de Merkalimentos (vendedor, repartidor, oficina), el pedido se marca como capturado por el negocio y no lleva vale */
+const celNegocio = ()=>{ try{ const s = JSON.parse(localStorage.getItem('mk_session') || 'null'); if(s && s.nombre) return String(s.nombre).slice(0, 40); return localStorage.getItem('mk_config') ? 'Negocio' : ''; }catch(_){ return ''; } };
+const descVale = (base = totalCarrito()) => { const v = valeActivo(); return v && !celNegocio() && base >= MIN_VALE ? Number(v.m) || 0 : 0; };
 function filaValePedido(){
   const v = valeActivo(); if(!v) return '';
+  if(celNegocio()) return `<div class="ln vale-ln"><span class="nm">🎟️ Vale de ${fmt(v.m)} sin aplicar<small>Los vales solo se aplican cuando el cliente hace su pedido desde su propio celular</small></span><span class="im"></span></div>`;
   const d = descVale();
   return `<div class="ln vale-ln"><span class="nm">🎟️ Vale de descuento<small>${d ? 'Se descuenta al entregarte tu pedido' : `Se aplica en pedidos desde ${fmt(MIN_VALE)} · te faltan ${fmt(r2(MIN_VALE - totalCarrito()))}`}</small></span><span class="im">${d ? '−' + fmt(d) : fmt(v.m)}</span></div>`;
 }
@@ -1141,7 +1145,7 @@ async function activarVale(cod){
     }
   }catch(e){ msg = /permission/i.test(String(e && (e.code || e.message))) ? 'No se pudo activar en este momento. Avisa a Merkalimentos.' : 'Sin conexión. Inténtalo de nuevo cuando tengas señal.'; }
   espera.remove();
-  if(ok){ const h = hoja(`<div class="ok">🎉</div><h3 style="text-align:center">¡Vale de ${fmt(monto)} activado!</h3><p class="sub" style="text-align:center">Se descuenta solo en tu siguiente pedido de ${fmt(MIN_VALE)} o más${vence ? `.<br>Vigente hasta el ${new Date(vence + 'T12:00').toLocaleDateString('es-MX',{day:'numeric', month:'long'})}` : ''}.</p><div class="acts"><button class="btn" id="vaOk">¡Perfecto!</button></div>`, true); h.querySelector('#vaOk').onclick = ()=> h.remove(); }
+  if(ok){ const h = hoja(`<div class="ok">🎉</div><h3 style="text-align:center">¡Vale de ${fmt(monto)} activado!</h3><p class="sub" style="text-align:center">Se descuenta solo en tu siguiente pedido que hagas desde esta app, de ${fmt(MIN_VALE)} o más${vence ? `.<br>Vigente hasta el ${new Date(vence + 'T12:00').toLocaleDateString('es-MX',{day:'numeric', month:'long'})}` : ''}.</p><div class="acts"><button class="btn" id="vaOk">¡Perfecto!</button></div>`, true); h.querySelector('#vaOk').onclick = ()=> h.remove(); }
   else { const h = hoja(`<div class="ok" style="background:#fdecea;color:#DC2626">!</div><h3 style="text-align:center">No se pudo activar</h3><p class="sub" style="text-align:center">${msg}</p><div class="acts"><button class="btn" id="vaOk">Entendido</button></div>`, true); h.querySelector('#vaOk').onclick = ()=> h.remove(); }
 }
 async function verVales(){
