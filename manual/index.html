@@ -533,7 +533,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>WhatsApp para enviar mensajes</b>: Business, normal o preguntar.</li>
   <li><b>Vales de descuento</b>: presupuesto semanal, compra mínima para dar y para usar, vigencia en días (15 de inicio). Los vales solo se canjean en pedidos hechos desde la app del cliente, nunca en pedidos hechos desde un celular del negocio.</li>
   <li><b>Novedades</b>: lista de cambios por versión.</li>
-  <li><b>Impresoras</b>: varias impresoras (Bluetooth, RawBT, navegador), modo texto o gráfico, logo, datos del ticket y cajón.</li>
+  <li><b>Impresoras</b>: varias impresoras (Bluetooth, RawBT, navegador), modo texto o gráfico, logo, datos del ticket y cajón. Abajo, <b>Últimas impresiones de este celular</b> muestra cada ticket enviado (automático o a mano) y si falló.</li>
 </ul>
 </div>
 </details>
@@ -581,7 +581,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>No veo un apartado en el menú</b>: no es para tu rol. Pide ayuda al administrador.</li>
   <li><b>Me pide PIN de autorización</b>: tu rol no hace esa acción directo; un encargado, gerente o el administrador escribe su PIN.</li>
   <li><b>No veo lo último</b>: menú → ⟳ Actualizar con internet.</li>
-  <li><b>No imprime</b>: Configuración → Impresoras, revisa que esté elegida, encendida, cerca y conectada por Bluetooth. Si al cobrar no salió solo, toca <b>Reintentar impresión</b>.</li>
+  <li><b>No imprime</b>: Configuración → Impresoras, revisa que esté elegida, encendida, cerca y conectada por Bluetooth. Si al cobrar no salió solo, toca <b>Reintentar impresión</b>. En Configuración → Impresoras, abajo, <b>Últimas impresiones de este celular</b> muestra cada ticket enviado y si falló; mándale una captura al administrador.</li>
   <li><b>No aparece Instalar app</b>: Configuración → Instalar la app en este celular.</li>
   <li><b>Un cliente con Huawei no puede instalar su catálogo</b>: que toque Instalar en su catálogo y siga los pasos para Huawei (botón AGREGAR o menú → Agregar a pantalla de inicio). Desde Cliente consentido 4.0 las fotos de productos ya se ven completas en esos celulares.</li>
   <li><b>Un cliente no aparece</b>: revisa el filtro de día o si está en Pausados.</li>
@@ -595,6 +595,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.101.0 · 16 dic 2026</b>: Configuración → Impresoras y Problemas comunes: lista Últimas impresiones de este celular; Bluetooth más estable.</li>
   <li><b>0.100.0 · 15 dic 2026</b>: Venta y Problemas comunes: impresión automática más confiable y botón Reintentar impresión si el ticket no sale solo.</li>
   <li><b>0.99.0 · 14 dic 2026</b>: Venta, Configuración → Vales y catálogo: los vales de descuento solo se canjean en pedidos que el cliente hace desde su app; vigencia configurable.</li>
   <li><b>0.98.0 · 10 dic 2026</b>: Recibos y Venta: un ticket largo se envía en varias imágenes (hojas) para que se lea bien en WhatsApp.</li>
@@ -618,7 +619,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.100.0', MANUAL_FECHA = '15 de diciembre de 2026';
+const MANUAL_VERSION = '0.101.0', MANUAL_FECHA = '16 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
