@@ -216,7 +216,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li>Las promociones y precios especiales del cliente se aplican solos. El ticket muestra el ahorro.</li>
   <li>Si el cliente devuelve producto, agrégalo como devolución en el ticket (se descuenta del total).</li>
   <li>Toca <b>Cobrar</b> y elige forma de pago: <b>Efectivo, Tarjeta, Transferencia o Crédito</b>.</li>
-  <li>Se imprime el ticket (si hay impresora con «Imprimir recibo automáticamente al cobrar») y puedes enviarlo por WhatsApp. Si no sale solo, el botón dice <b>Reintentar impresión</b>: tócalo y se imprime.</li>
+  <li>Se imprime el ticket (si hay impresora con «Imprimir recibo automáticamente al cobrar») y con <b>Enviar por WhatsApp a…</b> se abre el chat del cliente con el ticket escrito, listo para enviar (<b>Compartir imagen</b> manda la imagen eligiendo el chat). Si no sale solo, el botón dice <b>Reintentar impresión</b>: tócalo y se imprime.</li>
 </ol>
 <h3>Detalles al cobrar</h3>
 <ul>
@@ -281,12 +281,13 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <ul>
   <li>Lista de tickets con búsqueda por cliente o folio. Toca uno para ver su detalle.</li>
-  <li><b>Reimprimir</b> o <b>enviar por WhatsApp</b> (imagen del ticket y estado de cuenta si es crédito). Si el ticket es largo, se envía en varias imágenes (Hoja 1 de 3, Hoja 2 de 3…) para que se lea bien en el celular del cliente; el total queda en la última hoja.</li>
+  <li><b>Reimprimir</b> o <b>Enviar por WhatsApp a…</b>: abre directo el chat del cliente con el ticket escrito (productos, total, forma de pago y, si es crédito, su saldo pendiente), listo para tocar Enviar.</li>
+  <li><b>Compartir imagen</b>: manda la imagen del ticket por la app que elijas. Si el ticket es largo, se envía en varias imágenes (Hoja 1 de 3, Hoja 2 de 3…) para que se lea bien en el celular del cliente; el total queda en la última hoja.</li>
   <li><b>Descuento por pedido incompleto</b>: genera una versión 2 del ticket; la anterior queda cancelada.</li>
   <li><b>Modificar ticket</b>: cancela y reemplaza el original.</li>
   <li><b>Cancelar ticket completo</b>.</li>
   <li><b>Cambiar forma de pago</b> (incluye pasar a crédito y ajusta el saldo del cliente).</li>
-  <li>Seleccionar varios recibos e <b>imprimir su suma</b>.</li>
+  <li>Seleccionar varios recibos e <b>imprimir su suma</b>. Si todos son del mismo cliente, <b>Compartir</b> ofrece enviarle la suma por WhatsApp directo a su chat.</li>
   <li>Ventas con <b>Transferencia</b> por confirmar: <b>Comprobante recibido</b>, <b>Pedir comprobante</b> y <b>Enviar datos de transferencia</b> (manda al cliente por WhatsApp el banco, el titular, la CLABE o tarjeta y el monto del ticket). Los datos se toman de Configuración → Datos para transferencia; con datos compartidos en la nube se capturan una vez y llegan a todos los celulares.</li>
   <li><span class="only" data-r="adm ger">Admin y gerente</span> <b>Asignar cliente</b> a una venta hecha sin cliente. Conserva folio, precios y forma de pago; queda la marca "Asignado después".</li>
 </ul>
@@ -391,7 +392,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <ul>
   <li>Clientes con saldo, vencido y por vencer. Filtros por estado, por día de visita y búsqueda.</li>
   <li><b>Abonar</b>: registra el pago del cliente y baja su saldo.</li>
-  <li><b>Estado de cuenta</b> en formato ticket (imagen o impresión) y en PDF.</li>
+  <li><b>Estado de cuenta</b> en formato ticket (imagen o impresión) y en PDF. <b>Enviar por WhatsApp a…</b> abre el chat del cliente con su saldo y sus tickets pendientes, listo para enviar.</li>
   <li><b>Promesas de pago</b> y su seguimiento (promesa cumplida).</li>
   <li><b>Condiciones</b>: límite de crédito, plazo, bloquear crédito y el interruptor <b>Ver mis créditos en su app</b> (el cliente ve su saldo y puede avisar su pago con foto).</li>
   <li><b>Cobranza</b>: mapa con la ruta de cobro.</li>
@@ -417,7 +418,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <ul>
   <li>Lista con por pagar, vencido, órdenes abiertas y <b>Hoy toca pedir</b>.</li>
-  <li><b>Pedido sugerido</b>: calcula cuánto pedir según la venta, existencia, lo que viene en camino y ventas programadas; crea la orden de compra y la comparte por WhatsApp.</li>
+  <li><b>Pedido sugerido</b>: calcula cuánto pedir según la venta, existencia, lo que viene en camino y ventas programadas; crea la orden de compra y la comparte por WhatsApp: si el proveedor tiene teléfono en su ficha se abre directo su chat con la orden escrita.</li>
   <li><b>Por pagar</b>: compras a crédito, vencimientos, notas de crédito y devoluciones pendientes.</li>
   <li><b>Costos</b>: historial de costo y margen por producto.</li>
   <li><b>Evaluación 90 días</b>: surtido, tiempos de entrega, margen, días de inventario, más vendidos.</li>
@@ -595,6 +596,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.102.0 · 18 dic 2026</b>: Venta, Recibos, Ventas programadas, Créditos y Proveedores: todo lo que se envía por WhatsApp abre directo el chat con el mensaje listo.</li>
   <li><b>0.101.0 · 16 dic 2026</b>: Configuración → Impresoras y Problemas comunes: lista Últimas impresiones de este celular; Bluetooth más estable.</li>
   <li><b>0.100.0 · 15 dic 2026</b>: Venta y Problemas comunes: impresión automática más confiable y botón Reintentar impresión si el ticket no sale solo.</li>
   <li><b>0.99.0 · 14 dic 2026</b>: Venta, Configuración → Vales y catálogo: los vales de descuento solo se canjean en pedidos que el cliente hace desde su app; vigencia configurable.</li>
@@ -619,7 +621,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.101.0', MANUAL_FECHA = '16 de diciembre de 2026';
+const MANUAL_VERSION = '0.102.0', MANUAL_FECHA = '18 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
