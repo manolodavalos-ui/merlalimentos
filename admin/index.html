@@ -324,7 +324,12 @@ function cartera(){
 /* Efectivo estimado del turno (fondo + cobros en efectivo + abonos en efectivo + depósitos − salidas − gastos del cajón) */
 function cajaTurno(t){
   const recs = lista('recibos').filter(r=> r.turno === t.folio && !anulado(r));
-  const ef = sumar(recs.filter(r=> r.metodo === 'Efectivo'), r=> r.total + (r.devAbonada||0)) + sumar(recs.filter(r=> r.metodo === 'Crédito'), r=> r.credito?.anticipo||0);
+  /* ventas programadas pagadas por adelantado: el pago cuenta en el turno que programó; la entrega solo la diferencia */
+  const efRec = r => { const pre = Number(r.prepago?.monto)||0, base = r.metodo === 'Efectivo' ? r.total + (r.devAbonada||0) : r.metodo === 'Crédito' ? (r.credito?.anticipo||0) : 0;
+    if(!pre) return base; const resto = r2(r.total - pre); return resto < 0 ? resto : r.metodo === 'Efectivo' ? r2(resto + (r.devAbonada||0)) : base; };
+  const ef = sumar(recs, efRec)
+    + sumar(lista('pedidos').filter(p=> p.pago?.turno === t.folio && p.pago.metodo === 'Efectivo'), p=> p.pago.monto)
+    - sumar(lista('pedidos').filter(p=> p.pago?.devolucion?.turno === t.folio), p=> p.pago.devolucion.monto);
   const abEf = sumar(lista('abonos').filter(a=> a.turno === t.folio && a.tipo === 'abono' && a.metodo === 'Efectivo' && !a.cancelado), a=> a.monto);
   const movs = t.movimientos || [];
   const gastos = sumar(lista('egresos').filter(e=> !e.cancelado && e.delCajon && e.turno === t.folio), e=> e.total);
