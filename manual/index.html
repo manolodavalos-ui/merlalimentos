@@ -188,6 +188,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <ul>
   <li><b>Resumen</b>: ventas netas, recibos y efectivo teórico en caja.</li>
   <li><b>Ventas y dinero</b>: cuadra lo vendido con el dinero que entró. Ventas netas, menos lo vendido a crédito (se cobra después), más los abonos de créditos, da el <b>dinero que entró</b> (efectivo, tarjeta y transferencia). Ejemplo: si un cliente abona $2,500 y se lleva otros $2,500 a crédito, vendiste $2,500 y entraron $2,500, aunque el dinero pagó su deuda anterior.</li>
+  <li><b>Pagos anticipados</b>: el dinero de las ventas programadas que el cliente pagó por adelantado entra en el corte del turno en que se programaron (en efectivo, en la línea <b>Pagos anticipados de entregas</b>). Cuando se entregan, cuentan en las ventas del turno que entrega, pero no suman dinero a esa caja (<b>Entregas ya pagadas</b>).</li>
   <li><b>Movimientos de caja</b>: registra depósitos y pagos o salidas de efectivo con cantidad y comentario.</li>
   <li><b>Camioneta</b>: Cargar camioneta, Agregar carga y Liquidar (si no cargas, las ventas se descuentan del almacén).</li>
 </ul>
@@ -239,6 +240,15 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <p>Para pedidos que se entregan después. No necesita turno abierto.</p>
 <h3>Programar venta</h3>
 <p>Arma el pedido del cliente y elige la fecha de entrega. Queda como venta programada.</p>
+<h3>Si el cliente paga por adelantado</h3>
+<ul>
+  <li>Antes de tocar <b>Programar entrega</b>, activa <b>El cliente ya pagó</b>. Elige cómo pagó (efectivo, transferencia o tarjeta) y cuánto. Ya aparece el total, pero puedes poner menos si solo deja una parte.</li>
+  <li>Necesitas un turno abierto, porque el dinero entra a tu caja en ese momento y sale en tu corte.</li>
+  <li>La venta queda marcada como <b>Pagada ✓</b>, o <b>Pagó $…</b> si dejó solo una parte, en la lista, en la ruta del día y en Productos a entregar. El aviso por WhatsApp y el ticket le dicen al cliente que su pedido ya está pagado.</li>
+  <li>Si el pedido ya existe, ábrelo, toca <b>Editar venta</b> y luego <b>Programar</b>: ahí puedes marcar el pago.</li>
+  <li><b>Al entregar</b>, el botón dice <b>Entregar (ya pagada)</b>: no hay pantalla de cobro, solo se entrega, se descuenta del inventario y se imprime el ticket con la leyenda PAGADO. Si pagó una parte, el botón dice <b>Entregar y cobrar</b> con lo que falta. Si al entregar cambian las cantidades, solo se cobra la diferencia, o la app te dice cuánto devolverle en efectivo.</li>
+  <li>Si cancelas una venta que ya estaba pagada, la app pregunta cómo le devuelves el dinero. Si es en efectivo del cajón, se descuenta en tu corte.</li>
+</ul>
 <h3>Ventas programadas</h3>
 <ul>
   <li>Filtros por día (Hoy, Mañana, días o calendario) y por estado: Pendientes, Entregadas, Canceladas, Atrasadas, Todas.</li>
@@ -598,6 +608,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.108.0 · 18 dic 2026</b>: Preventa y Turno: el cliente puede pagar por adelantado una venta programada; al entregar no se cobra y el corte separa los pagos anticipados.</li>
   <li><b>0.107.0 · 18 dic 2026</b>: Preventa → Pedidos recibidos: botón Volver a pedidos recibidos al terminar de programar un pedido.</li>
   <li><b>0.105.0 · 18 dic 2026</b>: Turno y Backoffice: nueva tarjeta Ventas y dinero (ventas − crédito + abonos = dinero que entró) en el turno y en el Corte del día; en el backoffice, Vendido a crédito ya no baja cuando el cliente abona.</li>
   <li><b>0.103.0 · 18 dic 2026</b>: Recibos y Venta: el ticket largo se envía en hojas y además en PDF, en el mismo envío.</li>
@@ -626,7 +637,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.107.0', MANUAL_FECHA = '18 de diciembre de 2026';
+const MANUAL_VERSION = '0.108.0', MANUAL_FECHA = '18 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
