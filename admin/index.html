@@ -415,7 +415,7 @@ function vTablero(m){
   const hastaAhora = r => { if(!esHoy) return true; const d = new Date(r.fecha), n = new Date(); return d.getHours()*60 + d.getMinutes() <= n.getHours()*60 + n.getMinutes(); };
   const A = totales(rA), B = totales(rB.filter(hastaAhora));
   const abA = abonosRango(dia, dia), abB = abonosRango(comp, comp).filter(hastaAhora);
-  const credito = sumar(rA.filter(r=> r.metodo === 'Crédito'), r=> r.saldo ?? r.total);
+  const credito = sumar(rA.filter(r=> r.metodo === 'Crédito'), r=> r.total);   /* lo vendido a crédito ese día, aunque después abonen */
   const transfPend = lista('recibos').filter(r=> !anulado(r) && r.metodo === 'Transferencia' && r.transf && r.transf.confirmado === false);
   /* por hora */
   const horas = []; for(let h = 7; h <= 21; h++) horas.push(h);

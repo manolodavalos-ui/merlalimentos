@@ -187,6 +187,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <h3>Durante el turno</h3>
 <ul>
   <li><b>Resumen</b>: ventas netas, recibos y efectivo teórico en caja.</li>
+  <li><b>Ventas y dinero</b>: cuadra lo vendido con el dinero que entró. Ventas netas, menos lo vendido a crédito (se cobra después), más los abonos de créditos, da el <b>dinero que entró</b> (efectivo, tarjeta y transferencia). Ejemplo: si un cliente abona $2,500 y se lleva otros $2,500 a crédito, vendiste $2,500 y entraron $2,500, aunque el dinero pagó su deuda anterior.</li>
   <li><b>Movimientos de caja</b>: registra depósitos y pagos o salidas de efectivo con cantidad y comentario.</li>
   <li><b>Camioneta</b>: Cargar camioneta, Agregar carga y Liquidar (si no cargas, las ventas se descuentan del almacén).</li>
 </ul>
@@ -198,7 +199,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <h3>Consultar turnos</h3>
 <ul>
   <li>Pestaña <b>Consultar turnos</b>: turnos cerrados por día con calendario y su detalle.</li>
-  <li><span class="only" data-r="adm ger">Admin y gerente</span> Ven los <b>turnos abiertos ahora</b> de todos los equipos (efectivo y ventas en vivo), filtran por equipo y ven el <b>Corte del día</b> con el total de todos. Los demás solo ven los turnos de su celular.</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> Ven los <b>turnos abiertos ahora</b> de todos los equipos (efectivo y ventas en vivo), filtran por equipo y ven el <b>Corte del día</b> con el total de todos (ventas, vendido a crédito, abonos y dinero que entró). Los demás solo ven los turnos de su celular.</li>
 </ul>
 <div class="tip">Los folios no se repiten aunque se reinstale la app. Folio = equipo-díames-consecutivo, por ejemplo 1-031201.</div>
 </div>
@@ -545,7 +546,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <p>Entra con la cuenta de la nube y tu usuario y PIN de la app. Solo administrador o gerente (sin PIN de fábrica). La sesión dura 12 horas.</p>
 <ul>
-  <li><b>Tablero del día</b> en vivo: ventas contra la semana pasada, utilidad, cobranza, crédito, ventas por hora, ruta, ventas programadas, pedidos de la app, equipos, turnos abiertos y alertas.</li>
+  <li><b>Tablero del día</b> en vivo: ventas contra la semana pasada, utilidad, cobranza, vendido a crédito (todo lo que se fió ese día, aunque después abonen), ventas por hora, ruta, ventas programadas, pedidos de la app, equipos, turnos abiertos y alertas.</li>
   <li><b>Catálogo y precios</b>: editar precio y costo en tabla, cambios en masa (por %, monto, margen, categoría, proveedor, activo, promoción), crear productos e importar o exportar Excel. Los cambios quedan en amarillo hasta <b>Guardar</b> y llegan solos a los celulares.</li>
   <li><b>Informes</b> por periodo con comparación y Excel completo. El gerente no ve gastos personales.</li>
 </ul>
@@ -596,6 +597,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.105.0 · 18 dic 2026</b>: Turno y Backoffice: nueva tarjeta Ventas y dinero (ventas − crédito + abonos = dinero que entró) en el turno y en el Corte del día; en el backoffice, Vendido a crédito ya no baja cuando el cliente abona.</li>
   <li><b>0.103.0 · 18 dic 2026</b>: Recibos y Venta: el ticket largo se envía en hojas y además en PDF, en el mismo envío.</li>
   <li><b>0.102.0 · 18 dic 2026</b>: Venta, Recibos, Ventas programadas, Créditos y Proveedores: todo lo que se envía por WhatsApp abre directo el chat con el mensaje listo.</li>
   <li><b>0.101.0 · 16 dic 2026</b>: Configuración → Impresoras y Problemas comunes: lista Últimas impresiones de este celular; Bluetooth más estable.</li>
@@ -622,7 +624,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.103.0', MANUAL_FECHA = '18 de diciembre de 2026';
+const MANUAL_VERSION = '0.105.0', MANUAL_FECHA = '18 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
