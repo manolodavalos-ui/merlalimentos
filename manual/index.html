@@ -282,7 +282,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <ul>
   <li>Lista de tickets con búsqueda por cliente o folio. Toca uno para ver su detalle.</li>
   <li><b>Reimprimir</b> o <b>Enviar por WhatsApp a…</b>: abre directo el chat del cliente con el ticket escrito (productos, total, forma de pago y, si es crédito, su saldo pendiente), listo para tocar Enviar.</li>
-  <li><b>Compartir imagen</b>: manda la imagen del ticket por la app que elijas. Si el ticket es largo, se envía en varias imágenes (Hoja 1 de 3, Hoja 2 de 3…) para que se lea bien en el celular del cliente; el total queda en la última hoja.</li>
+  <li><b>Compartir imagen</b>: manda la imagen del ticket por la app que elijas. Si el ticket es largo, se envía en varias imágenes (Hoja 1 de 3, Hoja 2 de 3…) para que se lea bien en el celular del cliente; el total queda en la última hoja. En ese mismo envío va también el ticket completo en PDF: las hojas se ven directo en el chat y, si el cliente no alcanza a leerlas, abre el PDF, que viene en una sola pieza y con letra nítida. Igual pasa con la suma de tickets, el estado de cuenta y los productos a entregar cuando salen largos.</li>
   <li><b>Descuento por pedido incompleto</b>: genera una versión 2 del ticket; la anterior queda cancelada.</li>
   <li><b>Modificar ticket</b>: cancela y reemplaza el original.</li>
   <li><b>Cancelar ticket completo</b>.</li>
@@ -596,6 +596,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.103.0 · 18 dic 2026</b>: Recibos y Venta: el ticket largo se envía en hojas y además en PDF, en el mismo envío.</li>
   <li><b>0.102.0 · 18 dic 2026</b>: Venta, Recibos, Ventas programadas, Créditos y Proveedores: todo lo que se envía por WhatsApp abre directo el chat con el mensaje listo.</li>
   <li><b>0.101.0 · 16 dic 2026</b>: Configuración → Impresoras y Problemas comunes: lista Últimas impresiones de este celular; Bluetooth más estable.</li>
   <li><b>0.100.0 · 15 dic 2026</b>: Venta y Problemas comunes: impresión automática más confiable y botón Reintentar impresión si el ticket no sale solo.</li>
@@ -621,7 +622,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.102.0', MANUAL_FECHA = '18 de diciembre de 2026';
+const MANUAL_VERSION = '0.103.0', MANUAL_FECHA = '18 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
