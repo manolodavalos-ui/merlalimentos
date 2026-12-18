@@ -258,6 +258,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>Nuevos</b>: pedidos para pasar a venta o preventa, mensajes (Responder / Listo), <b>avisos de pago</b> (Registrar abono o Descartar), solicitudes de productos (Revisando, Lo conseguimos, No disponible) y devoluciones. Cada respuesta le llega como aviso al cliente.</li>
   <li><b>Devoluciones por recoger</b>: en cada una elige dónde se descuenta. <b>Venta programada</b>: escoge una venta pendiente del cliente, se abre con la devolución agregada y tocas Programar para guardar (si no tiene, puedes programar una nueva o pasar a venta directa). <b>Venta directa</b>: abre Venta con el cliente y la devolución ya cargada; agrega lo que compra y cobra. Si no eliges, se carga sola al venderle al cliente o al entregar su venta programada.</li>
   <li>Pedidos de clientes pausados llegan marcados con <b>Reactivar y atender</b> o <b>Atender sin reactivar</b>.</li>
+  <li>Al terminar de programar un pedido, toca <b>Volver a pedidos recibidos</b> (muestra cuántos faltan) para seguir con el siguiente. El botón Atrás del teléfono también te regresa ahí.</li>
   <li><b>Atendidos</b>: resumen Cobrado / Por cobrar / Sin venta. Si un pedido quedó en un ticket sin terminar, puedes abrir el ticket o regresarlo a Nuevos.</li>
   <li>Filtros por fecha de llegada y por día de visita.</li>
 </ul>
@@ -597,6 +598,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.107.0 · 18 dic 2026</b>: Preventa → Pedidos recibidos: botón Volver a pedidos recibidos al terminar de programar un pedido.</li>
   <li><b>0.105.0 · 18 dic 2026</b>: Turno y Backoffice: nueva tarjeta Ventas y dinero (ventas − crédito + abonos = dinero que entró) en el turno y en el Corte del día; en el backoffice, Vendido a crédito ya no baja cuando el cliente abona.</li>
   <li><b>0.103.0 · 18 dic 2026</b>: Recibos y Venta: el ticket largo se envía en hojas y además en PDF, en el mismo envío.</li>
   <li><b>0.102.0 · 18 dic 2026</b>: Venta, Recibos, Ventas programadas, Créditos y Proveedores: todo lo que se envía por WhatsApp abre directo el chat con el mensaje listo.</li>
@@ -624,7 +626,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.105.0', MANUAL_FECHA = '18 de diciembre de 2026';
+const MANUAL_VERSION = '0.107.0', MANUAL_FECHA = '18 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
