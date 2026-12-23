@@ -577,6 +577,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <p>Cada cliente tiene su liga personal (se manda desde Clientes → Enviar catálogo). Con ella puede:</p>
 <ul>
+  <li><b>Tema navideño</b>: del 23 de diciembre al 6 de enero la app del cliente se ve con nieve, gorro en el logo y un saludo que cambia solo: Feliz Navidad (hasta el 25), Feliz Año Nuevo (hasta el 1) y Feliz Día de Reyes (hasta el 6). Los precios y la forma de pedir no cambian. El 7 de enero regresa sola al diseño de siempre.</li>
   <li>Ver el catálogo con <b>sus precios</b> y precio sugerido, y hacer pedidos. Los clientes FS ven su catálogo y pueden cambiar al de tiendita.</li>
   <li><b>Agregar productos</b>: el botón <b>+</b> de cada producto lo agrega al pedido (los que se venden por kilo preguntan cuánto). Al tocar la foto se abre el producto; ahí se elige la cantidad y se toca <b>Agregar</b>. Abajo, <b>Mi pedido</b> muestra lo que lleva y el total.</li>
   <li><b>Repetir mi último pedido</b>, al inicio del catálogo: arma el pedido con los mismos productos y los precios de hoy. El cliente ajusta cantidades y toca <b>Enviar pedido</b>; nada se envía solo. Si un producto ya no está en el catálogo, se le avisa. También puede repetir uno anterior desde <b>Mis pedidos</b>. El botón del inicio no sale durante las 20 horas siguientes a un pedido, para no duplicarlo.</li>
@@ -616,6 +617,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.112.0 · 23 dic 2026</b>: App del cliente 4.3: tema navideño temporal, se quita solo el 7 de enero.</li>
   <li><b>0.111.0 · 23 dic 2026</b>: App del cliente 4.2: agregar productos con el botón +, elegir cantidad al ver un producto y Repetir mi último pedido.</li>
   <li><b>0.110.0 · 23 dic 2026</b>: Turno y Backoffice: al cerrar turno se escribe el efectivo contado y se ve el faltante o sobrante.</li>
   <li><b>0.109.0 · 23 dic 2026</b>: Preventa: precios de pedidos del catálogo siempre de tu lista (aviso Precios corregidos), ventas entregadas que ya no regresan a pendientes, conteo por entregar sin las entregadas y sin pedir comprobante de ventas ya pagadas. Clientes y WhatsApp: teléfonos con +52 funcionan.</li>
@@ -648,7 +650,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.111.0', MANUAL_FECHA = '23 de diciembre de 2026';
+const MANUAL_VERSION = '0.112.0', MANUAL_FECHA = '23 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
