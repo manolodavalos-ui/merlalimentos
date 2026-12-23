@@ -194,13 +194,15 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 </ul>
 <h3>Cerrar turno</h3>
 <ul>
-  <li>Cuenta el efectivo y cierra. Si quedaron entregas sin hacer, la app ofrece <b>reprogramarlas</b> y avisar al cliente.</li>
+  <li>Cuenta todo el efectivo de la caja, incluido el fondo inicial, y escríbelo en <b>Efectivo contado</b>. Si no hay efectivo, escribe 0. Sin ese dato no se puede cerrar.</li>
+  <li>La app lo compara con el <b>Efectivo teórico en caja</b> y te dice si <b>cuadra</b> o si hay <b>faltante</b> o <b>sobrante</b>. Si hay diferencia, puedes anotar un comentario con el motivo.</li>
+  <li>Si quedaron entregas sin hacer, la app ofrece <b>reprogramarlas</b> y avisar al cliente.</li>
   <li>También muestra clientes de la ruta que no se visitaron.</li>
 </ul>
 <h3>Consultar turnos</h3>
 <ul>
-  <li>Pestaña <b>Consultar turnos</b>: turnos cerrados por día con calendario y su detalle.</li>
-  <li><span class="only" data-r="adm ger">Admin y gerente</span> Ven los <b>turnos abiertos ahora</b> de todos los equipos (efectivo y ventas en vivo), filtran por equipo y ven el <b>Corte del día</b> con el total de todos (ventas, vendido a crédito, abonos y dinero que entró). Los demás solo ven los turnos de su celular.</li>
+  <li>Pestaña <b>Consultar turnos</b>: turnos cerrados por día con calendario y su detalle, con el efectivo contado y la diferencia. Los turnos cerrados antes de la versión 0.110.0 dicen que se cerraron sin conteo.</li>
+  <li><span class="only" data-r="adm ger">Admin y gerente</span> Ven los <b>turnos abiertos ahora</b> de todos los equipos (efectivo y ventas en vivo), filtran por equipo y ven el <b>Corte del día</b> con el total de todos (ventas, vendido a crédito, abonos, dinero que entró, efectivo contado y diferencia). Los demás solo ven los turnos de su celular.</li>
 </ul>
 <div class="tip">Los folios no se repiten aunque se reinstale la app. Folio = equipo-díames-consecutivo, por ejemplo 1-031201.</div>
 </div>
@@ -561,7 +563,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <p>Entra con la cuenta de la nube y tu usuario y PIN de la app. Solo administrador o gerente (sin PIN de fábrica). La sesión dura 12 horas.</p>
 <ul>
-  <li><b>Tablero del día</b> en vivo: ventas contra la semana pasada, utilidad, cobranza, vendido a crédito (todo lo que se fió ese día, aunque después abonen), ventas por hora, ruta, ventas programadas, pedidos de la app, equipos, turnos abiertos y alertas.</li>
+  <li><b>Tablero del día</b> en vivo: ventas contra la semana pasada, utilidad, cobranza, vendido a crédito (todo lo que se fió ese día, aunque después abonen), ventas por hora, ruta, ventas programadas, pedidos de la app, equipos, turnos abiertos, turnos cerrados con su efectivo contado y faltante o sobrante, y alertas.</li>
   <li><b>Catálogo y precios</b>: editar precio y costo en tabla, cambios en masa (por %, monto, margen, categoría, proveedor, activo, promoción), crear productos e importar o exportar Excel. Los cambios quedan en amarillo hasta <b>Guardar</b> y llegan solos a los celulares.</li>
   <li><b>Informes</b> por periodo con comparación y Excel completo. El gerente no ve gastos personales.</li>
 </ul>
@@ -615,6 +617,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <div class="body">
 <ul id="hist">
   <li><b>0.111.0 · 23 dic 2026</b>: App del cliente 4.2: agregar productos con el botón +, elegir cantidad al ver un producto y Repetir mi último pedido.</li>
+  <li><b>0.110.0 · 23 dic 2026</b>: Turno y Backoffice: al cerrar turno se escribe el efectivo contado y se ve el faltante o sobrante.</li>
   <li><b>0.109.0 · 23 dic 2026</b>: Preventa: precios de pedidos del catálogo siempre de tu lista (aviso Precios corregidos), ventas entregadas que ya no regresan a pendientes, conteo por entregar sin las entregadas y sin pedir comprobante de ventas ya pagadas. Clientes y WhatsApp: teléfonos con +52 funcionan.</li>
   <li><b>0.108.0 · 18 dic 2026</b>: Preventa y Turno: el cliente puede pagar por adelantado una venta programada; al entregar no se cobra y el corte separa los pagos anticipados.</li>
   <li><b>0.107.0 · 18 dic 2026</b>: Preventa → Pedidos recibidos: botón Volver a pedidos recibidos al terminar de programar un pedido.</li>
