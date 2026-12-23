@@ -106,8 +106,15 @@ header.cab{background:linear-gradient(150deg,var(--brand),#2C4466);color:#fff;pa
 .prod .ch{font-size:.68rem;color:var(--brand);background:var(--soft);border-radius:6px;padding:2px 6px;margin-top:3px;align-self:flex-start}
 .prod .qty{position:absolute;z-index:2;top:7px;right:7px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--brand);color:#fff;font-weight:800;font-size:.82rem;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .modo-pedido .prod:active{transform:scale(.97)}
-.modo-pedido .prod .add{display:block}
-.prod .add{display:none;position:absolute;right:7px;bottom:8px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:1.3rem;line-height:30px;text-align:center}
+.prod .add::after{content:'';position:absolute;inset:-14px}
+.prod .add:active{transform:scale(.9)}
+.vg-q{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-weight:700}
+.vg-q .stp button{width:44px;height:42px}
+.rep-ban{display:flex;align-items:center;gap:10px;width:100%;max-width:460px;margin:12px auto 0;padding:11px 14px;background:#fff;color:#1d3b2c;border:1px solid #D5DDE8;border-radius:14px;text-align:left}
+.rep-ban>span:first-child{font-size:1.4rem}.rep-ban b{display:block;color:var(--brand)}.rep-ban small{color:var(--muted)}
+.mp-rep{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #C9D6E8;color:var(--brand);font-weight:700;font-size:.9rem;background:#fff}
+.rep-av{background:#FEF3C7;color:#92400E;border-radius:10px;padding:9px 12px;font-size:.84rem;margin:0 0 8px}
+.prod .add{display:block;position:absolute;right:7px;bottom:8px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-size:1.3rem;line-height:30px;text-align:center}
 .barra{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.06)}
 .barra .in{max-width:860px;margin:0 auto;display:flex;gap:8px}
 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;font-size:1rem}
@@ -136,7 +143,6 @@ label{display:block;font-size:.82rem;color:var(--muted);margin:10px 0 4px}
 .vacio{text-align:center;color:var(--muted);padding:30px 10px}
 .aviso{background:#FFFBEB;color:#92400E;border-radius:12px;padding:10px 12px;font-size:.86rem;margin:12px 0 0}
 .ok{width:64px;height:64px;border-radius:50%;background:var(--soft);display:grid;place-items:center;margin:4px auto 10px;font-size:2rem;color:var(--brand)}
-.vg-x{display:flex;align-items:center;gap:6px;margin:-4px 0 10px auto;padding:8px 12px;border-radius:999px;background:var(--bg);font-weight:700;font-size:.9rem;color:var(--text)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c2321;color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .pie{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 0 30px}
@@ -241,7 +247,7 @@ header.cab{box-shadow:0 1px 0 #D5DDE8}
 </style>
 </head>
 <body>
-<header class="cab"><img src="logo-cliente.svg" alt="Merkalimentos · Cliente consentido"><h1 id="nego">CLIENTE CONSENTIDO</h1><p id="sub">Merkalimentos · catálogo de productos</p><div id="hola"></div><div id="misPed"></div><div id="ultPed"></div></header>
+<header class="cab"><img src="logo-cliente.svg" alt="Merkalimentos · Cliente consentido"><h1 id="nego">CLIENTE CONSENTIDO</h1><p id="sub">Merkalimentos · catálogo de productos</p><div id="hola"></div><div id="misPed"></div><div id="ultPed"></div><div id="repPed"></div></header>
 <nav class="secnav" id="secnav"></nav>
 <main class="wrap" id="main"><div class="cargando">Cargando catálogo…</div></main>
 <div class="barra" id="barra"></div>
@@ -696,23 +702,69 @@ function pintarBotonMis(){ const el = document.getElementById('misPed'); if(!el)
   const bv = el.querySelector('#btnVale'); if(bv) bv.onclick = verVales;
   const bc = el.querySelector('#btnCred'); if(bc) bc.onclick = verCreditos;
   const dot = document.getElementById('menuDot'); if(dot) dot.style.display = (puedeInstalar() || valesPorActivar().length) ? 'block' : 'none'; }
+/* ===== Repetir un pedido: pone sus productos en el carrito, con los precios de hoy, para ajustar antes de enviar ===== */
+const claveNom = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9.]/g, '');
+/* Los renglones traen el id del producto; en pedidos de antes solo venía el nombre (completo o el corto del ticket) */
+function prodDeLinea(x){
+  if(x.id){ const p = prodPorId(x.id); return p || null; }
+  const k = claveNom(x.n); if(!k) return null;
+  const c = (D.todos || D.productos).filter(p=> [nombre(p), [p.n, (p.pr||'').split('·')[0]].join(' '), p.tk].some(t=> t && claveNom(t) === k));
+  return c.length === 1 ? c[0] : null;
+}
+function lineasRepetir(o){
+  const si = {}, no = [];
+  (o.l || []).forEach(x=>{ const q = Number(x.q) || 0; if(q <= 0 || Number(x.p) === 0) return;   /* sin cantidad o de regalo */
+    const p = prodDeLinea(x); if(!p){ no.push(x.n || 'Producto'); return; }
+    si[p.id] = r3((si[p.id] || 0) + (p.kg ? q : Math.max(1, Math.round(q)))); });
+  return {si, no};
+}
+const sePuedeRepetir = o => !!(o && D && Object.keys(lineasRepetir(o).si).length);
+const ultimoRepetible = ()=> misPedidos().find(o=> !(o.sg && o.sg.estado === 'Cancelado') && sePuedeRepetir(o)) || null;
+function repetirPedido(o){
+  const {si, no} = lineasRepetir(o);
+  if(!Object.keys(si).length) return toast('Los productos de ese pedido ya no están en el catálogo');
+  const poner = sumar =>{
+    if(!sumar) carrito = {};
+    Object.entries(si).forEach(([id, q])=>{ carrito[id] = r3((carrito[id] || 0) + q); });
+    guardarCarrito(); modo = 'ver'; pintar();
+    verTicket(`<p class="rep-av">Son los productos de tu pedido del ${esc(new Date(o.f).toLocaleDateString('es-MX',{day:'numeric', month:'long'}))}, con los precios de hoy. Ajusta las cantidades y toca <b>Enviar pedido</b>.${no.length ? `<br><b>Ya no están en el catálogo:</b> ${no.map(esc).join(', ')}.` : ''}</p>`);
+  };
+  if(!nCarrito()) return poner(false);
+  const n = nCarrito(), h = hoja(`<h3>Ya llevas productos</h3><p class="sub">Tu pedido en curso tiene ${n} ${n===1?'producto':'productos'} (${fmt(totalCarrito())}).</p>
+    <div class="acts"><button class="btn" id="rSum">Agregar a lo que llevo</button><button class="btn sec" id="rNue">Cambiarlo por el pedido anterior</button><button class="btn sec" id="rNo">Cancelar</button></div>`, true);
+  h.querySelector('#rSum').onclick = ()=>{ h.remove(); poner(true); };
+  h.querySelector('#rNue').onclick = ()=>{ h.remove(); poner(false); };
+  h.querySelector('#rNo').onclick = ()=> h.remove();
+}
+/* Botón al inicio del catálogo. Se oculta mientras hay un pedido de hace menos de 20 horas, para no duplicarlo */
+function pintarRepetir(){
+  const el = document.getElementById('repPed'); if(!el || !D) return;
+  const rec = misPedidos()[0], o = ultimoRepetible();
+  if(!o || (rec && !(rec.sg && rec.sg.estado === 'Cancelado') && Date.now() - new Date(rec.f).getTime() < 20*3600e3)){ el.innerHTML = ''; return; }
+  const n = Object.keys(lineasRepetir(o).si).length;
+  el.innerHTML = `<button class="rep-ban" id="btnRep"><span>🔁</span><span><b>Repetir mi último pedido</b><small>${new Date(o.f).toLocaleDateString('es-MX',{day:'numeric', month:'long'})} · ${n} ${n===1?'producto':'productos'}</small></span></button>`;
+  el.querySelector('#btnRep').onclick = ()=> repetirPedido(o);
+}
 async function verMisPedidos(){
   await refrescarCliNube(); pintarBotonMis();
   const l = misPedidos();
   if(!l.length){ const h0 = hoja(`<h3>Mis pedidos</h3><p class="sub">Aquí verás tus pedidos y en qué paso va cada uno: recibido, programado, en reparto y entregado.</p><p class="sub">Todavía no has hecho pedidos desde este celular. Toca <b>Realizar pedido</b> para empezar.</p><div class="acts"><button class="btn" id="mpX">Entendido</button></div>`); h0.querySelector('#mpX').onclick = ()=> h0.remove(); return; }
-  const h = hoja(`<h3>Mis pedidos</h3><p class="sub">Pedidos hechos desde este celular. Toca un pedido para ver sus productos.</p><div id="mpL">${l.map(o=>`<div class="mp-item" data-id="${o.id}"><div class="sgbar" style="box-shadow:none;margin:0;padding:0"><h4>${new Date(o.f).toLocaleDateString('es-MX',{weekday:'short', day:'numeric',month:'short'})} · ${fmt(o.total)}</h4><p class="sub" style="margin:0">Consultando estado…</p></div></div>`).join('')}</div>
+  const h = hoja(`<h3>Mis pedidos</h3><p class="sub">Pedidos hechos desde este celular. Toca un pedido para ver sus productos o repítelo con un toque.</p><div id="mpL">${l.map(o=>`<div class="mp-item" data-id="${o.id}"><div class="sgbar" style="box-shadow:none;margin:0;padding:0"><h4>${new Date(o.f).toLocaleDateString('es-MX',{weekday:'short', day:'numeric',month:'short'})} · ${fmt(o.total)}</h4><p class="sub" style="margin:0">Consultando estado…</p></div></div>`).join('')}</div>
     <div class="acts"><button class="btn sec" id="mpX">Cerrar</button></div>`);
   h.querySelector('#mpX').onclick = ()=>{ h.remove(); pintarUltimo(); };
   const sgs = await Promise.all(l.map(o=> o.sg ? o.sg : leerSeguimiento(o.id)));
   l.forEach((o,i)=>{ const el = h.querySelector(`.mp-item[data-id="${o.id}"]`); if(!el) return;
     const sg = sgs[i];
     el.innerHTML = (sg === undefined ? `<div class="sgbar" style="box-shadow:none;margin:0;padding:0"><h4>${new Date(o.f).toLocaleDateString('es-MX',{weekday:'short', day:'numeric',month:'short'})} · ${fmt(o.total)}</h4><p class="sub" style="margin:0">Sin conexión: no se pudo consultar el estado</p></div>` : barraSeg(sg, o))
-      + (o.l && o.l.length ? `<details class="mp-det"><summary>${o.l.length} ${o.l.length===1?'producto':'productos'}</summary>${o.l.map(x=>`<div><span>${esc(String(x.q))} x ${esc(x.n)}</span><b>${fmt(x.q * x.p)}</b></div>`).join('')}</details>` : '');
+      + (o.l && o.l.length ? `<details class="mp-det"><summary>${o.l.length} ${o.l.length===1?'producto':'productos'}</summary>${o.l.map(x=>`<div><span>${esc(String(x.q))} x ${esc(x.n)}</span><b>${fmt(x.q * x.p)}</b></div>`).join('')}</details>` : '')
+      + (sePuedeRepetir(o) ? '<button class="mp-rep">🔁 Repetir este pedido</button>' : '');
+    const br = el.querySelector('.mp-rep'); if(br) br.onclick = ()=>{ h.remove(); repetirPedido(o); };
   });
 }
 async function pintarUltimo(refrescar){
   const el = document.getElementById('ultPed'); if(!el) return;
   if(refrescar) await refrescarCliNube();
+  pintarRepetir();
   const u = misPedidos()[0]; if(!u || !u.id){ el.innerHTML = ''; return; }
   if(Date.now() - new Date(u.f).getTime() > 10*864e5){ el.innerHTML = ''; return; }
   /* el estado más avanzado entre el historial de la nube y el seguimiento (la cancelación puede venir por cualquiera) */
@@ -808,14 +860,14 @@ function pintar(){
   document.body.classList.toggle('modo-pedido-on', modo==='pedido');
   $('main').innerHTML = secs.map((s,i)=> `<section class="pagina" id="sec${i}"><h2>${esc(s)}</h2><div class="grid">${D.productos.filter(p=> p.s===s).map(tarjeta).join('')}</div></section>`).join('')
     + `<p class="pie">${esc(D.negocio?.nombre || '')} · ${esc(D.negocio?.sub || '')}${D.negocio?.tel ? ' · WhatsApp ' + esc(D.negocio.tel) : ''}<br>Precios sujetos a cambio y a disponibilidad.</p>`;
-  $('main').querySelectorAll('.prod').forEach(b=> b.onclick = ()=>{ if(modo==='pedido') agregar(b.dataset.id); else verGrande(b.dataset.id); });
+  $('main').querySelectorAll('.prod').forEach(b=> b.onclick = e=>{ if(modo==='pedido') agregar(b.dataset.id); else if(e.target.closest('.add')) agregar(b.dataset.id, true); else verGrande(b.dataset.id); });
   barra();
 }
 function tarjeta(p){
   const f = foto(p), pe = precio(p), esp = pe !== p.p, q = carrito[p.id];
   return `<button class="prod" data-id="${p.id}">
     ${esp ? '<span class="tu">TU PRECIO</span>' : ''}${q ? `<span class="qty">${p.kg ? r3(q) + ' kg' : q}</span>` : ''}
-    <span class="ft" ${f ? `style="background-image:url('${f}')"` : ''}>${f ? '' : esc(nombre(p))}<span class="add">+</span></span>
+    <span class="ft" ${f ? `style="background-image:url('${f}')"` : ''}>${f ? '' : esc(nombre(p))}<span class="add" title="Agregar a mi pedido">+</span></span>
     <span class="tx">${p.m ? `<span class="mc">${esc(p.m)}</span>` : ''}<span class="nm">${esc(p.n)}</span>${p.pr ? `<span class="ps">${esc(p.pr)}</span>` : ''}
       ${!esp && p.promo ? `<span class="ch">Promo ${esc(p.promo)}</span>` : ''}${!esp && p.may && !p.promo ? `<span class="ch">${esc(p.may)}</span>` : ''}
       <span class="pr">${fmt(pe)}${p.kg ? ' <small>por kg</small>' : ''}${esp ? `<span class="ant">${fmt(p.p)}</span>` : ''}</span></span>
@@ -824,7 +876,9 @@ function tarjeta(p){
 const nCarrito = ()=> Object.keys(carrito).length;
 const totalCarrito = ()=> r2(Object.entries(carrito).reduce((s,[id,q])=> { const p = prodPorId(id); return s + (p ? precio(p)*q : 0); }, 0));
 function barra(){
-  if(modo==='ver') $('barra').innerHTML = `<div class="in">${nCarrito() ? `<button class="btn sec" id="bCancelar" style="flex:0 0 auto;padding:14px 18px">Cancelar</button>` : ''}<button class="btn" id="bPedir">🛒 Realizar pedido${nCarrito() ? ` <b>${nCarrito()}</b>` : ''}</button></div>`;
+  if(modo==='ver') $('barra').innerHTML = nCarrito()
+    ? `<div class="in"><button class="btn sec" id="bCancelar" style="flex:0 0 auto;padding:14px 12px">Cancelar</button><button class="btn" id="bTicket" style="white-space:nowrap;min-width:0;padding:14px 8px;gap:6px;font-size:.94rem">Mi pedido <b>${nCarrito()}</b> ${fmt(totalCarrito())}</button></div>`
+    : `<div class="in"><button class="btn" id="bPedir">🛒 Realizar pedido</button></div>`;
   else $('barra').innerHTML = `<div class="in"><button class="btn sec" id="bVer" style="flex:0 0 auto;padding:14px 16px">‹ Catálogo</button><button class="btn" id="bTicket">Ticket <b>${nCarrito()}</b> ${fmt(totalCarrito())}</button></div>`;
   const p = $('bPedir'); if(p) p.onclick = ()=>{ modo = 'pedido'; pintar(); toast('Toca los productos para agregarlos'); };
   const v = $('bVer'); if(v) v.onclick = ()=>{ modo = 'ver'; pintar(); };
@@ -839,40 +893,49 @@ function cancelarPedidoEnCurso(){
   h.querySelector('#cSi').onclick = ()=>{ carrito = {}; guardarCarrito(); ls.set(K + '_nota', ''); h.remove(); modo = 'ver'; pintar(); toast('Pedido cancelado'); };
 }
 function refrescarTarjeta(id){ const el = document.querySelector(`.prod[data-id="${id}"]`); if(el){ const n = document.createElement('div'); n.innerHTML = tarjeta(prodPorId(id)); const nuevo = n.firstElementChild; nuevo.onclick = el.onclick; el.replaceWith(nuevo); } barra(); }
-function agregar(id){
+function agregar(id, avisar){
   const p = prodPorId(id); if(!p) return;
   if(p.kg) return pedirKg(p);
   carrito[id] = (carrito[id] || 0) + 1; guardarCarrito(); refrescarTarjeta(id);
+  if(avisar) toast(`Agregado: ${carrito[id]} × ${p.n}`);
 }
 function hoja(html, centro){
+  $('toast').classList.remove('on');   /* que un aviso anterior no tape los botones */
   const h = document.createElement('div'); h.className = 'hoja' + (centro ? ' centro' : ''); h.innerHTML = `<div class="pan"><button class="hx" aria-label="Cerrar">✕</button>${html}</div>`;
   h.onclick = e=>{ if(e.target===h) h.remove(); }; h.querySelector('.hx').onclick = ()=> h.remove(); document.body.appendChild(h); return h;
 }
-function pedirKg(p){
+function pedirKg(p, luego = ()=>{}){
   let v = carrito[p.id] || 0.5;
   const h = hoja(`<h3>${esc(nombre(p))}</h3><p class="sub">${fmt(precio(p))} por kg</p>
     <div class="kgs">${[0.25,0.5,1,2].map(x=>`<button data-k="${x}">${x} kg</button>`).join('')}</div>
     <label>Otra cantidad (kg)</label><input class="field" id="kgIn" type="number" inputmode="decimal" min="0" step="0.05" value="${v}">
     <div class="acts"><button class="btn" id="kgOk">Agregar</button>${carrito[p.id] ? '<button class="btn sec" id="kgDel">Quitar del pedido</button>' : ''}</div>`, true);
   h.querySelectorAll('[data-k]').forEach(b=> b.onclick = ()=>{ h.querySelector('#kgIn').value = b.dataset.k; });
-  h.querySelector('#kgOk').onclick = ()=>{ const q = r3(Number(h.querySelector('#kgIn').value)||0); if(!(q > 0)) return toast('Escribe la cantidad'); carrito[p.id] = q; guardarCarrito(); h.remove(); refrescarTarjeta(p.id); };
-  const d = h.querySelector('#kgDel'); if(d) d.onclick = ()=>{ delete carrito[p.id]; guardarCarrito(); h.remove(); refrescarTarjeta(p.id); };
+  h.querySelector('#kgOk').onclick = ()=>{ const q = r3(Number(h.querySelector('#kgIn').value)||0); if(!(q > 0)) return toast('Escribe la cantidad'); carrito[p.id] = q; guardarCarrito(); h.remove(); refrescarTarjeta(p.id); luego(); };
+  const d = h.querySelector('#kgDel'); if(d) d.onclick = ()=>{ delete carrito[p.id]; guardarCarrito(); h.remove(); refrescarTarjeta(p.id); luego(); };
 }
 function verGrande(id){
   const p = prodPorId(id), f = foto(p), pe = precio(p);
-  const h = hoja(`<button class="vg-x" id="vgX" aria-label="Cerrar">✕ Cerrar</button>
-    ${f ? `<img src="${f}" style="width:100%;border-radius:12px;background:#f6f8f7">` : ''}
+  const h = hoja(`${f ? `<img src="${f}" style="width:100%;border-radius:12px;background:#f6f8f7">` : ''}
     <h3 style="margin-top:10px">${esc(nombre(p))}</h3><p class="sub">${esc(p.pr || '')}</p>
     <div class="tot"><span>${pe !== p.p ? 'Tu precio' : 'Precio'}</span><span>${fmt(pe)}${p.kg ? ' /kg' : ''}</span></div>
     ${pe !== p.p ? '' : p.promo ? `<p class="sub">Promo ${esc(p.promo)}</p>` : p.may ? `<p class="sub">${esc(p.may)}</p>` : ''}
     ${sugeridoHTML(p)}
-    <div class="acts"><button class="btn sec" id="vgCerrar">Cerrar</button></div>`, true);
-  h.querySelector('#vgX').onclick = h.querySelector('#vgCerrar').onclick = ()=> h.remove();
+    ${p.kg ? '' : `<div class="vg-q"><span>Cantidad</span><span class="stp"><button data-vg="-1" aria-label="Quitar uno">−</button><span id="vgN"></span><button data-vg="1" aria-label="Agregar uno">+</button></span></div>`}
+    <div class="acts"><button class="btn" id="vgAdd"></button>${carrito[id] ? '<button class="btn sec" id="vgDel">Quitar del pedido</button>' : ''}</div>`, true);
+  const ya = carrito[id]; let q = ya || 1;
+  const pintaQ = ()=>{ if(!p.kg) h.querySelector('#vgN').textContent = q;
+    h.querySelector('#vgAdd').textContent = p.kg ? (ya ? `Cambiar cantidad (${r3(ya)} kg)` : 'Agregar') : `${ya ? 'Actualizar mi pedido' : 'Agregar'} · ${fmt(r2(pe*q))}`; };
+  pintaQ();
+  h.querySelectorAll('[data-vg]').forEach(b=> b.onclick = ()=>{ q = Math.max(1, q + Number(b.dataset.vg)); pintaQ(); });
+  h.querySelector('#vgAdd').onclick = ()=>{ h.remove(); if(p.kg) return pedirKg(p); carrito[id] = q; guardarCarrito(); refrescarTarjeta(id); toast(`${ya ? 'Tu pedido lleva' : 'Agregado:'} ${q} × ${p.n}`); };
+  const del = h.querySelector('#vgDel'); if(del) del.onclick = ()=>{ delete carrito[id]; guardarCarrito(); h.remove(); refrescarTarjeta(id); toast('Quitado de tu pedido'); };
 }
-function verTicket(){
+function verTicket(aviso){
+  if(typeof aviso !== 'string') aviso = '';
   const ids = Object.keys(carrito);
   const h = hoja(`<h3>Tu pedido</h3>
-    <button class="volver" id="tVolver">‹ Seguir agregando del catálogo</button>
+    <button class="volver" id="tVolver">‹ Seguir agregando del catálogo</button>${aviso}
     ${ids.length ? ids.map(id=>{ const p = prodPorId(id), q = carrito[id];
       return `<div class="ln" data-id="${id}"><span class="nm">${esc(nombre(p))}<small>${fmt(precio(p))}${p.kg ? ' por kg' : ' c/u'}</small></span>
         ${p.kg ? `<button class="stp" data-kg="${id}"><span>${r3(q)} kg</span></button>` : `<span class="stp"><button data-m="-1">−</button><span>${q}</span><button data-m="1">+</button></span>`}
@@ -883,8 +946,8 @@ function verTicket(){
       <label>Comentario (opcional)</label><textarea class="field" id="tNota" rows="2" maxlength="200" placeholder="Ej. Entregar el jueves por la mañana">${esc(ls.get(K + '_nota',''))}</textarea>
       <div class="acts"><button class="btn" id="tEnviar">Enviar pedido</button><button class="btn sec" id="tVaciar">Vaciar pedido</button></div>` : ''}`);
   h.querySelector('#tVolver').onclick = ()=>{ h.remove(); if(modo!=='pedido'){ modo = 'pedido'; pintar(); } };
-  h.querySelectorAll('[data-m]').forEach(b=> b.onclick = ()=>{ const id = b.closest('.ln').dataset.id, n = (carrito[id]||0) + Number(b.dataset.m); if(n <= 0) delete carrito[id]; else carrito[id] = n; guardarCarrito(); h.remove(); pintar(); verTicket(); });
-  h.querySelectorAll('[data-kg]').forEach(b=> b.onclick = ()=>{ h.remove(); pedirKg(prodPorId(b.dataset.kg)); });
+  h.querySelectorAll('[data-m]').forEach(b=> b.onclick = ()=>{ const id = b.closest('.ln').dataset.id, n = (carrito[id]||0) + Number(b.dataset.m); if(n <= 0) delete carrito[id]; else carrito[id] = n; guardarCarrito(); const y = h.querySelector('.pan').scrollTop; h.remove(); pintar(); verTicket(aviso).querySelector('.pan').scrollTop = y; });
+  h.querySelectorAll('[data-kg]').forEach(b=> b.onclick = ()=>{ h.remove(); pedirKg(prodPorId(b.dataset.kg), ()=> verTicket(aviso)); });
   const vac = h.querySelector('#tVaciar'); if(vac) vac.onclick = ()=>{ const n = nCarrito();
     const c = hoja(`<h3>¿Vaciar el pedido?</h3><p class="sub">Se quitarán los ${n} ${n===1?'producto':'productos'} (${fmt(totalCarrito())}).</p><div class="acts"><button class="btn" id="vSi">Sí, vaciar</button><button class="btn sec" id="vNo">No</button></div>`, true);
     c.querySelector('#vNo').onclick = ()=> c.remove();
@@ -895,6 +958,7 @@ function verTicket(){
     if(!CLI){ if(!nom) return toast('Escribe tu nombre o el de tu tienda'); if(tel.length !== 10) return toast('El teléfono debe tener 10 dígitos'); ls.set('mkcat_nombre', nom); ls.set('mkcat_tel', tel); }
     h.remove(); revisarDuplicado({n: CLI ? CLI.n : nom, t: CLI ? (CLI.t || '') : '', tel}, nota ? nota.value.trim() : '');
   };
+  return h;
 }
 function confirmarSimple(t){ try{ return window.confirm(t); }catch(_){ return true; } }
 const b64url = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -920,9 +984,9 @@ async function enviar(cli, nota, agregaA){
   const wa = `https://wa.me/${D.negocio?.wa || '529611080808'}?text=${encodeURIComponent(texto)}`;
   const nombreArch = `Pedido ${(cli.t || cli.n).replace(/[\\/:*?"<>|]+/g,' ')} ${new Date().toLocaleDateString('es-MX').replace(/\//g,'-')}.pdf`;
   if(enNube && agregaA){ const l0 = misPedidos().find(x=> x.id===agregaA) || {id:agregaA, f:pedido.f, total:0, l:[]};
-    const o = {...l0, total: r2((l0.total||0) + total), l:[...(l0.l||[]), ...lineas.map(([id, q, p, n])=> ({q, p, n}))]}; delete o.sg;
+    const o = {...l0, total: r2((l0.total||0) + total), l:[...(l0.l||[]), ...lineas.map(([id, q, p, n])=> ({id, q, p, n}))]}; delete o.sg;
     ls.set(K + '_ultimo', {id:agregaA, f:o.f, total:o.total}); guardarEnHistorial(o); carrito = {}; guardarCarrito(); ls.set(K + '_nota', ''); modo = 'ver'; pintar(); pintarBotonMis(); setTimeout(pintarUltimo, 300); }
-  else if(enNube){ ls.set(K + '_ultimo', {id:pedido.id, f:pedido.f, total}); guardarEnHistorial({id:pedido.id, f:pedido.f, total, l: lineas.map(([id, q, p, n])=> ({q, p, n}))}); carrito = {}; guardarCarrito(); ls.set(K + '_nota', ''); modo = 'ver'; pintar(); pintarBotonMis(); setTimeout(pintarUltimo, 300); }
+  else if(enNube){ ls.set(K + '_ultimo', {id:pedido.id, f:pedido.f, total}); guardarEnHistorial({id:pedido.id, f:pedido.f, total, l: lineas.map(([id, q, p, n])=> ({id, q, p, n}))}); carrito = {}; guardarCarrito(); ls.set(K + '_nota', ''); modo = 'ver'; pintar(); pintarBotonMis(); setTimeout(pintarUltimo, 300); }
   const waTexto = enNube ? `https://wa.me/${D.negocio?.wa || '529611080808'}?text=${encodeURIComponent(`Hola, acabo de enviar mi pedido desde el catálogo (${cli.t || cli.n}) por ${fmt(total)}.`)}` : wa;
   const h = hoja(enNube ? `<div class="ok">✓</div><h3 style="text-align:center">${agregaA ? '¡Productos agregados a tu pedido!' : '¡Pedido enviado!'}</h3>
     <p class="sub" style="text-align:center">${lineas.length} ${lineas.length===1 ? 'producto' : 'productos'} · <b>${fmt(total)}</b>${valeUsado ? `<br>🎟️ Tu vale de ${fmt(valeUsado.m)} se descuenta al entregarte` : ''}</p>
@@ -939,7 +1003,7 @@ async function enviar(cli, nota, agregaA){
       <button class="btn sec" id="pNuevo">Hacer otro pedido</button>
     </div>
     <p class="aviso">Al tocar "Enviar pedido por WhatsApp" se abre el chat de ${esc(D.negocio?.nombre || 'Merkalimentos')} con tu pedido escrito. Solo presiona enviar.</p>`, true);
-  h.querySelector('#pWa').onclick = ()=>{ if(!enNube){ ls.set(K + '_ultimo', {id:pedido.id, f:pedido.f, total}); guardarEnHistorial({id:pedido.id, f:pedido.f, total, l: lineas.map(([id, q, p, n])=> ({q, p, n}))}); } };
+  h.querySelector('#pWa').onclick = ()=>{ if(!enNube){ ls.set(K + '_ultimo', {id:pedido.id, f:pedido.f, total}); guardarEnHistorial({id:pedido.id, f:pedido.f, total, l: lineas.map(([id, q, p, n])=> ({id, q, p, n}))}); } };
   if(enNube){ let n = 0; const vig = async ()=>{ const el = h.querySelector('#pSeg'); if(!el || !document.body.contains(h)) return;
       const sg = await leerSeguimiento(pedido.id);
       if(sg){ el.innerHTML = barraSeg(sg); pintarUltimo(); return; }
@@ -986,8 +1050,8 @@ function pdfPedido(p, total){
 
 
 /* ===== Versión del catálogo ===== */
-const CAT_V = '4.1';
-const CAT_NOV = [['4.1', 'Vales de descuento: se aplican solo en los pedidos que haces desde esta app'], ['4.0', 'Celulares Huawei: las fotos de los productos se ven completas y el botón Instalar explica cómo agregar la app al inicio'], ['3.9', 'Botones de categorías un poco más grandes para tocarlos mejor en el celular'], ['3.8', 'Mis créditos: si Merkalimentos te lo habilita, ves tu saldo, lo vencido, tus tickets por pagar y tus abonos; avisas tu pago con foto del comprobante y te llega un aviso cuando se registra y antes de que venza'], ['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
+const CAT_V = '4.2';
+const CAT_NOV = [['4.2', 'Pide más rápido: el botón + agrega el producto sin abrirlo, al ver un producto puedes elegir cantidad y agregarlo, y Repetir mi último pedido lo arma con un toque para que solo ajustes cantidades'], ['4.1', 'Vales de descuento: se aplican solo en los pedidos que haces desde esta app'], ['4.0', 'Celulares Huawei: las fotos de los productos se ven completas y el botón Instalar explica cómo agregar la app al inicio'], ['3.9', 'Botones de categorías un poco más grandes para tocarlos mejor en el celular'], ['3.8', 'Mis créditos: si Merkalimentos te lo habilita, ves tu saldo, lo vencido, tus tickets por pagar y tus abonos; avisas tu pago con foto del comprobante y te llega un aviso cuando se registra y antes de que venza'], ['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
   ['1.7', 'Menú lateral, vales de descuento y escanear QR'], ['1.6', 'App instalable, compartir con encargado o familiar, aviso de visita y precio sugerido'], ['1.5', 'Mis pedidos con seguimiento de entrega']];
 /* ===== Devoluciones ===== */
 let devC = ls.get(K + '_dev', {});   /* {id: {q, mot, cad}} */
