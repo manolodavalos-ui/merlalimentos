@@ -256,6 +256,9 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>Solo ventas</b> muestra solo los pedidos (la app lo recuerda).</li>
   <li>Abrir un pedido permite editarlo, agregar productos, reprogramar o cancelarlo.</li>
   <li>Reprogramar atrasadas en grupo.</li>
+  <li>En el inicio de Preventa, <b>por entregar</b> cuenta solo las ventas pendientes; las entregadas ya no se suman.</li>
+  <li>Una venta <b>entregada o cancelada ya no regresa a pendiente</b> aunque otro celular tenga una copia vieja. Si alguna había quedado pendiente teniendo ya su recibo de entrega, la app la cierra sola.</li>
+  <li>Si la venta se pagó por adelantado con transferencia, al entregarla ya no se le pide comprobante al cliente. Si pagó una parte, el mensaje pide solo lo que falta.</li>
 </ul>
 <h3>Productos a entregar</h3>
 <ul>
@@ -271,6 +274,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li>Al terminar de programar un pedido, toca <b>Volver a pedidos recibidos</b> (muestra cuántos faltan) para seguir con el siguiente. El botón Atrás del teléfono también te regresa ahí.</li>
   <li><b>Atendidos</b>: resumen Cobrado / Por cobrar / Sin venta. Si un pedido quedó en un ticket sin terminar, puedes abrir el ticket o regresarlo a Nuevos.</li>
   <li>Filtros por fecha de llegada y por día de visita.</li>
+  <li><b>Precios</b>: al pasar un pedido a venta o preventa se usan siempre los precios de tu lista (o el precio especial del cliente). Si el pedido traía otro precio, sale el aviso <b>Precios corregidos</b> con lo que decía el pedido y lo que se cobra.</li>
 </ul>
 </div>
 </details>
@@ -339,7 +343,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>10. Clientes</h2><span class="where">Menú → Clientes</span></summary>
 <div class="body">
 <h3>Crear cliente</h3>
-<p>Nombre, tienda, teléfono, ubicación GPS, días de visita, número en la ruta, canal (Tienda o Foodservice FS) y precios especiales.</p>
+<p>Nombre, tienda, teléfono, ubicación GPS, días de visita, número en la ruta, canal (Tienda o Foodservice FS) y precios especiales. El teléfono va a 10 dígitos; si lo escribes con +52 la app lo acomoda sola.</p>
 <h3>Clientes guardados</h3>
 <ul>
   <li>Buscar, filtrar por día, editar y ubicar en el mapa.</li>
@@ -608,6 +612,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.109.0 · 23 dic 2026</b>: Preventa: precios de pedidos del catálogo siempre de tu lista (aviso Precios corregidos), ventas entregadas que ya no regresan a pendientes, conteo por entregar sin las entregadas y sin pedir comprobante de ventas ya pagadas. Clientes y WhatsApp: teléfonos con +52 funcionan.</li>
   <li><b>0.108.0 · 18 dic 2026</b>: Preventa y Turno: el cliente puede pagar por adelantado una venta programada; al entregar no se cobra y el corte separa los pagos anticipados.</li>
   <li><b>0.107.0 · 18 dic 2026</b>: Preventa → Pedidos recibidos: botón Volver a pedidos recibidos al terminar de programar un pedido.</li>
   <li><b>0.105.0 · 18 dic 2026</b>: Turno y Backoffice: nueva tarjeta Ventas y dinero (ventas − crédito + abonos = dinero que entró) en el turno y en el Corte del día; en el backoffice, Vendido a crédito ya no baja cuando el cliente abona.</li>
@@ -637,7 +642,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.108.0', MANUAL_FECHA = '18 de diciembre de 2026';
+const MANUAL_VERSION = '0.109.0', MANUAL_FECHA = '23 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
