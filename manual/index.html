@@ -253,7 +253,9 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 </ul>
 <h3>Ventas programadas</h3>
 <ul>
-  <li>Filtros por día (Hoy, Mañana, días o calendario) y por estado: Pendientes, Entregadas, Canceladas, Atrasadas, Todas.</li>
+  <li>Filtros por día (Hoy, Mañana, días o calendario) y por estado: Pendientes, Entregadas y Canceladas.</li>
+  <li><b>Canceladas</b> muestra todas las ventas programadas que se han cancelado, de hoy y de otros días, sin importar la fecha de entrega. Salen por el día en que se cancelaron, la más reciente primero, con su motivo. Arriba puedes filtrar por motivo y ver cuántas hay de cada uno. Los pedidos recibidos que descartaste se abren desde el enlace de la misma pantalla.</li>
+  <li><b>Recuperar una venta cancelada por error</b>: ábrela en Canceladas, toca <b>Recuperar venta</b> y elige la fecha de entrega. Se programa de nuevo con los mismos productos y precios y con un folio nuevo; la cancelada se queda en la lista marcada como <b>Recuperada</b>. Si al cancelar se devolvió un pago, la venta recuperada queda por cobrar.</li>
   <li>En <b>Pendientes</b> ves la <b>ruta del día</b>: todos los clientes en el orden de Control de ruta. Los que tienen pedido salen resaltados (número en ámbar, rojo si está atrasado) con <b>Entregar y cobrar</b> y WhatsApp; los demás con su estado.</li>
   <li><b>Solo ventas</b> muestra solo los pedidos (la app lo recuerda).</li>
   <li>Abrir un pedido permite editarlo, agregar productos, reprogramar o cancelarlo.</li>
@@ -617,6 +619,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.114.0 · 24 dic 2026</b>: Preventa → Ventas programadas: Canceladas muestra todas las ventas canceladas, con filtro por motivo, y se pueden recuperar.</li>
   <li><b>0.113.0 · 24 dic 2026</b>: Venta: arriba se ve completo el nombre del cliente y, en otro renglón, su tienda.</li>
   <li><b>0.112.0 · 23 dic 2026</b>: App del cliente 4.3: tema navideño temporal, se quita solo el 7 de enero.</li>
   <li><b>0.111.0 · 23 dic 2026</b>: App del cliente 4.2: agregar productos con el botón +, elegir cantidad al ver un producto y Repetir mi último pedido.</li>
@@ -651,7 +654,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.113.0', MANUAL_FECHA = '24 de diciembre de 2026';
+const MANUAL_VERSION = '0.114.0', MANUAL_FECHA = '24 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
