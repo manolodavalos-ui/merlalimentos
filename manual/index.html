@@ -488,8 +488,12 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>18. Informes</h2><span class="where">Menú → Informes</span></summary>
 <div class="body">
 <ul>
-  <li>Periodo con calendario y comparación con otro periodo.</li>
-  <li><b>Resumen</b>: ventas, utilidad neta, devoluciones, descuentos, por día de la semana, forma de pago y cobranza del periodo.</li>
+  <li><b>Semana</b>, <b>Mes</b> o toca las fechas para elegir días en el calendario. Las flechas pasan al periodo de antes o de después.</li>
+  <li><b>Comparar</b>: con el periodo anterior, la semana anterior o el año pasado. La semana o el mes en curso se compara contra los mismos días de la semana o el mes anterior.</li>
+  <li><b>Resumen</b>: empieza con lo vendido y una explicación en palabras: cuánto subiste o bajaste, tu mejor día y qué clientes dejaron de comprar.</li>
+  <li><b>Barras</b>: la raya es lo que vendiste antes; en verde lo que vendiste de más y en rojo lo que faltó. Toca una barra para ver el detalle o <b>Repetir</b> para ver el cambio otra vez.</li>
+  <li><b>Quién subió y quién bajó</b>: los productos y los clientes que más cambiaron.</li>
+  <li>También en Resumen: utilidad neta, devoluciones, descuentos, por día de la semana, forma de pago y cobranza del periodo.</li>
   <li><b>Productos</b>, <b>proveedores</b>, <b>clientes</b> y vista por año.</li>
   <li><b>Compra ≥</b>: clientes por semana con promedio de compra mínimo.</li>
   <li><b>Visitas</b>: visitas sin compra con motivo y <b>cumplimiento de ruta</b> (en su día, al día siguiente, sin visitar).</li>
@@ -619,6 +623,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.115.0 · 27 dic 2026</b>: Informes: comparación con barras animadas, resumen en palabras, quién subió y quién bajó, y flechas para cambiar de semana o mes.</li>
   <li><b>0.114.0 · 24 dic 2026</b>: Preventa → Ventas programadas: Canceladas muestra todas las ventas canceladas, con filtro por motivo, y se pueden recuperar.</li>
   <li><b>0.113.0 · 24 dic 2026</b>: Venta: arriba se ve completo el nombre del cliente y, en otro renglón, su tienda.</li>
   <li><b>0.112.0 · 23 dic 2026</b>: App del cliente 4.3: tema navideño temporal, se quita solo el 7 de enero.</li>
@@ -654,7 +659,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.114.0', MANUAL_FECHA = '24 de diciembre de 2026';
+const MANUAL_VERSION = '0.115.0', MANUAL_FECHA = '27 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
