@@ -2,7 +2,7 @@
  "name": "Cliente consentido Merkalimentos",
  "short_name": "Cliente consentido",
  "description": "Catálogo y pedidos de Merkalimentos",
- "start_url": "./",
+ "id": "/merlalimentos/catalogo/", "start_url": "./?app=1",
  "scope": "./",
  "display": "standalone",
  "background_color": "#FFFFFF",
