@@ -368,6 +368,27 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <details class="sec" id="ruta" data-r="adm ger pre cho ven">
 <summary><h2>11. Control de ruta</h2><span class="where">Menú → Control de ruta</span></summary>
 <div class="body">
+<p>Arriba eliges cómo trabajar: <b>Actual</b>, <b>Por sectores</b> o <b>Venta del día</b>. La app recuerda la última que usaste en ese celular. Cobranza y FS se abren desde Actual.</p>
+<h3>Por sectores</h3>
+<ul>
+  <li>Junta a los clientes del día por colonias cercanas: de 10 a 15 por sector, máximo 20. Si una zona queda lejos de las demás, forma un sector más chico.</li>
+  <li>Se abre un sector a la vez: su mapa, su avance, su venta y sus clientes, primero los que faltan. <b>Siguiente</b> y <b>Ruta</b> solo toman en cuenta ese sector.</li>
+  <li>Al terminar aparece <b>Sector completo</b> con el botón para pasar al siguiente. Si cambias antes, la app te dice a quién dejas pendiente.</li>
+  <li><b>General</b> muestra todos los sectores en el mapa con su avance. Toca uno para abrirlo.</li>
+  <li><b>Mover</b> pasa un cliente a otro sector. <b>Volver a armar</b> los agrupa de nuevo y borra los cambios hechos a mano. Los sectores y sus cambios se guardan solo en ese celular.</li>
+  <li>Un cliente sin ubicación se acomoda por su colonia. Si tampoco se puede así, sale en <b>Sin ubicación</b>. Los que no tienen día de visita no entran a ningún sector: abajo sale un aviso para ponerles su día.</li>
+</ul>
+<h3>Venta del día</h3>
+<ul>
+  <li>Arriba ves lo vendido hoy contra lo que suelen comprar los clientes de hoy (promedio de sus últimas 4 compras) y cuánto falta por vender.</li>
+  <li><b>Por atender</b>: los que faltan hoy. Primero entregas, luego nuevos y en riesgo, y después los que más compran.</li>
+  <li><b>Nuevos</b>: dados de alta en los últimos 30 días que todavía no llegan a 3 compras. Avisa si pasan más de 7 días sin su primera compra y si les falta día de visita o ubicación.</li>
+  <li><b>En riesgo</b>: clientes de toda la cartera que ya pasaron su tiempo normal de compra. Por ejemplo, compra cada 7 días y lleva 16. También los que nunca han comprado.</li>
+  <li><b>No compraron</b> y <b>Atendidos</b>: lo que ya pasó hoy.</li>
+  <li>Cada cliente trae sus botones: <b>Vender</b>, <b>Entregar</b>, <b>No compró</b>, <b>WhatsApp</b>, <b>Poner día</b> y <b>+ Ruta de hoy</b> para agregar a uno que no tocaba.</li>
+  <li><b>Terminé</b> pasa a la ruta de mañana a los que faltaron.</li>
+</ul>
+<h3>Actual</h3>
 <ul>
   <li>Mapa con los clientes del día. Colores por estado: por visitar, compró, sin compra, entregado. Marca de saldo si debe.</li>
   <li>Incluye entregas programadas aunque el cliente sea de otro día o de FS, pendientes de ayer y clientes fuera de ruta.</li>
@@ -623,6 +644,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.117.0 · 28 dic 2026</b>: Control de ruta: vistas Por sectores y Venta del día.</li>
   <li><b>0.116.0 · 28 dic 2026</b>: Primeros pasos, app del cliente 4.4 y Problemas comunes: instalar en celulares Huawei.</li>
   <li><b>0.115.0 · 27 dic 2026</b>: Informes: comparación con barras animadas, resumen en palabras, quién subió y quién bajó, y flechas para cambiar de semana o mes.</li>
   <li><b>0.114.0 · 24 dic 2026</b>: Preventa → Ventas programadas: Canceladas muestra todas las ventas canceladas, con filtro por motivo, y se pueden recuperar.</li>
@@ -660,7 +682,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.116.0', MANUAL_FECHA = '28 de diciembre de 2026';
+const MANUAL_VERSION = '0.117.0', MANUAL_FECHA = '28 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
