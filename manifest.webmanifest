@@ -3,7 +3,7 @@
   "short_name": "Merkalimentos",
   "description": "Venta, preventa y clientes de Merkalimentos",
   "lang": "es-MX",
-  "start_url": "./",
+  "id": "/merlalimentos/", "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

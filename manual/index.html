@@ -111,7 +111,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <h3>Abrir e instalar</h3>
 <ul>
   <li>Abre la liga de la app en Chrome (Android) o Safari (iPhone).</li>
-  <li>Instálala para que quede como ícono: en Android, menú ⋮ → <b>Instalar app</b>; en iPhone, Compartir → <b>Agregar a inicio</b>.</li>
+  <li>Instálala para que quede como ícono: en Android, menú ⋮ → <b>Instalar app</b>; en iPhone, Compartir → <b>Agregar a inicio</b>; en <b>Huawei</b>, abre la liga en el Navegador del celular y toca <b>AGREGAR</b> en el aviso de abajo o menú (cuatro puntos) → <b>Agregar a pantalla de inicio</b>.</li>
   <li>Si tienes dudas, entra a Configuración → <b>Instalar la app en este celular</b>: dice si ya está instalada y los pasos según tu navegador.</li>
 </ul>
 <h3>Entrar</h3>
@@ -594,7 +594,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>Pídenos un producto</b> y <b>escribir</b> a Merkalimentos.</li>
   <li>Recibir <b>avisos</b>: recordatorio a las 6 pm del día anterior a su visita y cambios de su pedido.</li>
   <li>Compartir acceso con un encargado o familiar (hasta 3 personas).</li>
-  <li>Instalarla como app en su celular. En celulares <b>Huawei</b> (sin Google) el botón Instalar explica los pasos: tocar <b>AGREGAR</b> en el aviso de abajo o, en el menú del navegador, <b>Agregar a pantalla de inicio</b>.</li>
+  <li>Instalarla como app en su celular. En celulares <b>Huawei</b> (sin Google) el botón Instalar explica los pasos: tocar <b>AGREGAR</b> en el aviso de abajo o, en el menú del navegador (cuatro puntos), <b>Agregar a pantalla de inicio</b>. Al abrirla desde el ícono entra directo a su catálogo.</li>
 </ul>
 <p>Todo lo que manda llega a Preventa → <a href="#preventa">Pedidos recibidos</a>.</p>
 </div>
@@ -611,7 +611,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li><b>No veo lo último</b>: menú → ⟳ Actualizar con internet.</li>
   <li><b>No imprime</b>: Configuración → Impresoras, revisa que esté elegida, encendida, cerca y conectada por Bluetooth. Si al cobrar no salió solo, toca <b>Reintentar impresión</b>. En Configuración → Impresoras, abajo, <b>Últimas impresiones de este celular</b> muestra cada ticket enviado y si falló; mándale una captura al administrador.</li>
   <li><b>No aparece Instalar app</b>: Configuración → Instalar la app en este celular.</li>
-  <li><b>Un cliente con Huawei no puede instalar su catálogo</b>: que toque Instalar en su catálogo y siga los pasos para Huawei (botón AGREGAR o menú → Agregar a pantalla de inicio). Desde Cliente consentido 4.0 las fotos de productos ya se ven completas en esos celulares.</li>
+  <li><b>En un Huawei no queda bien instalada</b> (app de venta o del cliente): borra el ícono anterior, abre la liga en el Navegador de Huawei, recárgala una vez con internet y vuelve a agregarla (AGREGAR en el aviso de abajo o menú de cuatro puntos → Agregar a pantalla de inicio). Si no se crea el ícono: Ajustes → Aplicaciones → Navegador → Permisos, y permite crear accesos directos. Según el modelo, puede abrir con la barra del navegador arriba; funciona igual.</li>
   <li><b>Un cliente no aparece</b>: revisa el filtro de día o si está en Pausados.</li>
   <li><b>Encargado sin tienda</b>: el administrador lo asigna en Empleados.</li>
 </ul>
@@ -623,6 +623,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.116.0 · 28 dic 2026</b>: Primeros pasos, app del cliente 4.4 y Problemas comunes: instalar en celulares Huawei.</li>
   <li><b>0.115.0 · 27 dic 2026</b>: Informes: comparación con barras animadas, resumen en palabras, quién subió y quién bajó, y flechas para cambiar de semana o mes.</li>
   <li><b>0.114.0 · 24 dic 2026</b>: Preventa → Ventas programadas: Canceladas muestra todas las ventas canceladas, con filtro por motivo, y se pueden recuperar.</li>
   <li><b>0.113.0 · 24 dic 2026</b>: Venta: arriba se ve completo el nombre del cliente y, en otro renglón, su tienda.</li>
@@ -659,7 +660,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.115.0', MANUAL_FECHA = '27 de diciembre de 2026';
+const MANUAL_VERSION = '0.116.0', MANUAL_FECHA = '28 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */

@@ -63,7 +63,7 @@ header.cab{background:linear-gradient(150deg,var(--brand),#2C4466);color:#fff;pa
 .hoja .pan{position:relative}.hoja .pan > h3:first-of-type{padding-right:40px}
 .salir{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:25;display:flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:7px 12px;background:rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:.82rem;backdrop-filter:blur(4px)}
 .modo-pedido-on .salir{background:rgba(31,111,74,.92)}
-.adios{position:fixed;inset:0;z-index:60;background:linear-gradient(150deg,var(--brand),#2C4466);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+.adios{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:linear-gradient(150deg,var(--brand),#2C4466);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
 .adios h2{font-size:1.4rem}.adios p{opacity:.85;max-width:300px}.adios .btn{flex:0 0 auto;width:100%;background:#fff;color:var(--brand);max-width:280px;display:flex;align-items:center;justify-content:center}
 .volver{display:flex;align-items:center;gap:6px;margin:0 0 10px;border:0;background:none;color:var(--brand);font-weight:700;font-size:.95rem;padding:4px 0;cursor:pointer}
 .pseg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#FEF3C7;color:#7a5600;font-size:.88rem;text-align:center}.pseg.ok{background:#E8F5E3;color:#3D5A80}
@@ -106,7 +106,7 @@ header.cab{background:linear-gradient(150deg,var(--brand),#2C4466);color:#fff;pa
 .prod .ch{font-size:.68rem;color:var(--brand);background:var(--soft);border-radius:6px;padding:2px 6px;margin-top:3px;align-self:flex-start}
 .prod .qty{position:absolute;z-index:2;top:7px;right:7px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--brand);color:#fff;font-weight:800;font-size:.82rem;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .modo-pedido .prod:active{transform:scale(.97)}
-.prod .add::after{content:'';position:absolute;inset:-14px}
+.prod .add::after{content:'';position:absolute;top:-14px;right:-14px;bottom:-14px;left:-14px}
 .prod .add:active{transform:scale(.9)}
 .vg-q{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-weight:700}
 .vg-q .stp button{width:44px;height:42px}
@@ -121,7 +121,7 @@ header.cab{background:linear-gradient(150deg,var(--brand),#2C4466);color:#fff;pa
 .btn.sec{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
 .btn:disabled{opacity:.45}
 .btn b{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:999px;font-size:.86rem}
-.hoja{position:fixed;inset:0;z-index:30;background:rgba(10,20,15,.45);display:flex;align-items:flex-end;justify-content:center}
+.hoja{position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(10,20,15,.45);display:flex;align-items:flex-end;justify-content:center}
 .hoja .pan{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .hoja.centro{align-items:center;padding:16px}.hoja.centro .pan{border-radius:18px}
 .pan h3{font-size:1.15rem;margin-bottom:4px}
@@ -182,7 +182,7 @@ label{display:block;font-size:.82rem;color:var(--muted);margin:10px 0 4px}
 .vale-it.activo{border-color:#F59E0B;background:#fffaf0}.vale-it.usado,.vale-it.vencido{opacity:.55}
 .qr-box{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1;max-height:52vh;margin:0 auto}
 @supports not (aspect-ratio:1){.qr-box{height:min(80vw,52vh)}}
-.qr-box video{width:100%;height:100%;object-fit:cover}.qr-marco{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.qr-box video{width:100%;height:100%;object-fit:cover}.qr-marco{position:absolute;top:18%;right:18%;bottom:18%;left:18%;border:3px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .cfg-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.cfg-c h4{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .cfg-c>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line);font-size:.9rem}.cfg-c>div span{color:var(--muted)}.cfg-c>div b{text-align:right;font-weight:600}
 .visita{margin:10px auto 0;max-width:420px;background:#fff;color:#1d3b2c;border-radius:12px;padding:9px 12px;font-size:.86rem;text-align:left;border-left:5px solid #3D5A80;box-shadow:0 4px 14px rgba(0,0,0,.15)}
@@ -1050,8 +1050,8 @@ function pdfPedido(p, total){
 
 
 /* ===== Versión del catálogo ===== */
-const CAT_V = '4.3';
-const CAT_NOV = [['4.3', '¡Felices fiestas! La app se viste de Navidad, Año Nuevo y Reyes hasta el 6 de enero'], ['4.2', 'Pide más rápido: el botón + agrega el producto sin abrirlo, al ver un producto puedes elegir cantidad y agregarlo, y Repetir mi último pedido lo arma con un toque para que solo ajustes cantidades'], ['4.1', 'Vales de descuento: se aplican solo en los pedidos que haces desde esta app'], ['4.0', 'Celulares Huawei: las fotos de los productos se ven completas y el botón Instalar explica cómo agregar la app al inicio'], ['3.9', 'Botones de categorías un poco más grandes para tocarlos mejor en el celular'], ['3.8', 'Mis créditos: si Merkalimentos te lo habilita, ves tu saldo, lo vencido, tus tickets por pagar y tus abonos; avisas tu pago con foto del comprobante y te llega un aviso cuando se registra y antes de que venza'], ['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
+const CAT_V = '4.4';
+const CAT_NOV = [['4.4', 'Celulares Huawei: ya se puede instalar y las ventanas (menú, pedido, producto) se ven completas'], ['4.3', '¡Felices fiestas! La app se viste de Navidad, Año Nuevo y Reyes hasta el 6 de enero'], ['4.2', 'Pide más rápido: el botón + agrega el producto sin abrirlo, al ver un producto puedes elegir cantidad y agregarlo, y Repetir mi último pedido lo arma con un toque para que solo ajustes cantidades'], ['4.1', 'Vales de descuento: se aplican solo en los pedidos que haces desde esta app'], ['4.0', 'Celulares Huawei: las fotos de los productos se ven completas y el botón Instalar explica cómo agregar la app al inicio'], ['3.9', 'Botones de categorías un poco más grandes para tocarlos mejor en el celular'], ['3.8', 'Mis créditos: si Merkalimentos te lo habilita, ves tu saldo, lo vencido, tus tickets por pagar y tus abonos; avisas tu pago con foto del comprobante y te llega un aviso cuando se registra y antes de que venza'], ['3.7', 'iPhone: al agregar a inicio se conserva tu catálogo; si ya la tenías, vincúlala pegando tu liga'], ['3.6', 'Pídenos un producto: mándanos foto y datos de lo que quieres que te surtamos'], ['3.5', 'Catálogo Foodservice para restaurantes y cocinas, con opción de ver el catálogo de tiendita'], ['3.4', 'Promociones y vales en ámbar, tu día de visita en verde'], ['3.3', 'Más contraste: fondo azul grisáceo, categorías en azul claro y productos en tarjetas blancas'], ['3.2', 'El ícono de la app se actualiza solo'], ['3.1', 'Ícono de la app con el diseño nuevo'], ['3.0', 'Nuevo diseño: colores de Merkalimentos (azul, blanco y gris) y logo nuevo'], ['2.4', 'Ícono en alta calidad'], ['2.3', 'Nuevo ícono de la app: el tendero de Merkalimentos'], ['2.2', 'Salir con un solo botón; la app se despide y se cierra sola, sin cerrar tu sesión'], ['2.1', 'Escribir a Merkalimentos por WhatsApp o por mensaje en la app, versión junto al nombre en el menú y categorías siempre visibles'], ['2.0', 'Avisos en el celular: recordatorio un día antes de tu visita y estado de tu pedido'], ['1.9', 'Permisos de cámara, escanear vale con foto, códigos más fáciles y versión en Configuración'], ['1.8', 'Agregar devolución con política de devoluciones'],
   ['1.7', 'Menú lateral, vales de descuento y escanear QR'], ['1.6', 'App instalable, compartir con encargado o familiar, aviso de visita y precio sugerido'], ['1.5', 'Mis pedidos con seguimiento de entrega']];
 /* ===== Devoluciones ===== */
 let devC = ls.get(K + '_dev', {});   /* {id: {q, mot, cad}} */
@@ -1234,7 +1234,7 @@ async function leerQRFoto(file){
   return null;
 }
 function pasosPermisoCamara(){
-  return instalada() ? '<ol class="pasos-i"><li>Mantén presionado el ícono de <b>Cliente consentido</b> en tu inicio.</li><li>Toca <b>Información de la app</b> (ⓘ).</li><li><b>Permisos → Cámara → Permitir</b>.</li><li>Vuelve a abrir la app.</li></ol>'
+  return ventanaPropia() ? '<ol class="pasos-i"><li>Mantén presionado el ícono de <b>Cliente consentido</b> en tu inicio.</li><li>Toca <b>Información de la app</b> (ⓘ).</li><li><b>Permisos → Cámara → Permitir</b>.</li><li>Vuelve a abrir la app.</li></ol>'
     : '<ol class="pasos-i"><li>Toca el <b>candado</b> o el ícono junto a la dirección, arriba.</li><li><b>Permisos → Cámara → Permitir</b>.</li><li>Recarga la página.</li></ol>';
 }
 function escanearQR(){
@@ -1301,7 +1301,7 @@ function verConfig(){
       <div id="cfCamAyuda"></div><button class="btn sec" id="cfCamBtn" style="width:100%;margin-top:8px">📷 Activar cámara</button></div>
     <div class="cfg-c"><h4>Aplicación</h4><div><span>Versión</span><b>${CAT_V}</b></div><div><span>Instalada</span><b>${instalada() ? 'Sí ✓' : 'No'}</b></div><div id="cfVer"><span>Actualización</span><b>Buscando…</b></div>
       <details class="mp-det"><summary>Novedades</summary>${CAT_NOV.map(([v, t])=> `<div><span><b>${v}</b> · ${esc(t)}</span></div>`).join('')}</details></div>
-    <div class="acts">${esDueno() && CLI ? '<button class="btn sec" id="cfAcc">👥 Personas con acceso</button>' : ''}${puedeInstalar() ? '<button class="btn sec" id="cfInst">📲 Instalar app</button>' : ''}</div>`);
+    <div class="acts">${esDueno() && CLI ? '<button class="btn sec" id="cfAcc">👥 Personas con acceso</button>' : ''}${!ventanaPropia() ? '<button class="btn sec" id="cfInst">📲 Instalar app</button>' : ''}</div>`);
   const a = h.querySelector('#cfAcc'); if(a) a.onclick = ()=>{ h.remove(); verAccesos(); };
   const i = h.querySelector('#cfInst'); if(i) i.onclick = ()=>{ h.remove(); instalar(); };
   const camTxt = {granted:'Permitida ✓', denied:'Bloqueada', prompt:'Sin preguntar', desconocido:'—'};
@@ -1601,7 +1601,10 @@ async function quitarAcceso(mid, h){
 /* ===== Instalar como app ===== */
 let promptInst = null;
 const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1);
-const instalada = ()=> window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ventanaPropia = ()=> window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+/* En Huawei el ícono puede abrir el catálogo dentro del navegador: la ficha abre con ?app=1 y así se reconoce como instalada */
+const desdeIcono = (()=>{ try{ if(QS.get('app') === '1') sessionStorage.setItem('mkcat_icono', '1'); return sessionStorage.getItem('mkcat_icono') === '1'; }catch(_){ return QS.get('app') === '1'; } })();
+const instalada = ()=> ventanaPropia() || desdeIcono;
 const puedeInstalar = ()=> !instalada();
 const esHuawei = /HuaweiBrowser|HONORBrowser|HarmonyOS|HMSCore|PetalSearch|Petal/i.test(navigator.userAgent);   /* Huawei/Honor sin Google: no avisa con beforeinstallprompt */
 const enAppAjena = /WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(navigator.userAgent);   /* navegador interno de WhatsApp, Facebook, etc. */
@@ -1610,10 +1613,13 @@ window.addEventListener('appinstalled', ()=>{ promptInst = null; pintarBotonMis(
 async function instalar(){
   if(promptInst){ promptInst.prompt(); try{ await promptInst.userChoice; }catch(_){} promptInst = null; pintarBotonMis(); return; }
   if(enAppAjena){ hoja(`<h3>Instalar la app</h3><p class="sub">Estás viendo el catálogo dentro de otra aplicación. Para instalarlo:</p>
-    <ol class="pasos-i"><li>Toca los <b>⋮</b> (tres puntos) arriba a la derecha.</li><li>Elige <b>Abrir en Chrome</b>${esIOS ? ' (o <b>Abrir en Safari</b>)' : ''}.</li><li>Ya en el navegador, abre el menú <b>☰</b> y toca <b>Instalar app</b>.</li></ol>`, true); return; }
-  if(esHuawei && !esIOS){ hoja(`<h3>Instalar en tu Huawei</h3><p class="sub">Así tendrás tu catálogo como una app en la pantalla de inicio:</p>
-    <ol class="pasos-i"><li>Si abajo aparece <b>¿Agregar Cliente consentido a la pantalla de inicio?</b>, toca <b>AGREGAR</b>.</li><li>Si no aparece: abre el menú del navegador (<b>⋮</b> o <b>☰</b>, arriba o abajo a la derecha).</li><li>Elige <b>Agregar a pantalla de inicio</b> (o <b>Añadir acceso directo</b>) y confirma.</li></ol>
-    <p class="sub">Si te pide permiso para <b>crear accesos directos</b>, actívalo. Aparecerá el ícono de Cliente consentido en tu inicio.</p>`, true); return; }
+    <ol class="pasos-i"><li>Toca los <b>⋮</b> (tres puntos) arriba a la derecha.</li><li>Elige <b>${esHuawei && !esIOS ? 'Abrir en el navegador' : 'Abrir en Chrome'}</b>${esIOS ? ' (o <b>Abrir en Safari</b>)' : ''}.</li><li>Ya en el navegador, abre el menú <b>☰</b> y toca <b>Instalar app</b>.</li></ol>`, true); return; }
+  if(esHuawei && !esIOS){
+    /* si el ícono se crea desde el menú, el navegador guarda la dirección actual: lleva ?app=1 para reconocerlo */
+    try{ const u = new URL(location.href); u.searchParams.set('app', '1'); history.replaceState(history.state, '', u.pathname + u.search); }catch(_){}
+    hoja(`<h3>Instalar en tu Huawei</h3><p class="sub">Así tendrás tu catálogo con su ícono en la pantalla de inicio:</p>
+    <ol class="pasos-i"><li>Cierra esta ventana. Si abajo aparece <b>¿Agregar Cliente consentido a la pantalla de inicio?</b>, toca <b>AGREGAR</b> y listo.</li><li>Si no aparece, abre el menú del navegador (<b>cuatro puntos</b>, arriba a la derecha).</li><li>Elige <b>Agregar a pantalla de inicio</b> y confirma.</li></ol>
+    <p class="sub"><b>¿No se creó el ícono?</b> Ajustes → Aplicaciones → Navegador → Permisos, y permite <b>crear accesos directos</b>. Luego repite los pasos.</p>`, true); return; }
   if(!esIOS){ hoja(`<h3>Instalar la app</h3><p class="sub">Desde Chrome:</p>
     <ol class="pasos-i"><li>Toca los <b>⋮</b> (tres puntos) arriba a la derecha.</li><li>Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li><li>Toca <b>Instalar</b>.</li></ol><p class="sub">Aparecerá el ícono de Cliente consentido en tu inicio.</p>`, true); return; }
   hoja(`<h3>Instalar en tu iPhone</h3><p class="sub">Así tendrás tu catálogo como una app en la pantalla de inicio:</p>

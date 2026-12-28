@@ -29,13 +29,13 @@
 .nv header.cab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:52px;z-index:1;background:${u(LOMAS)} center/100% 100% no-repeat}
 .nv .cab .nv-logo{position:relative;display:inline-block;height:128px;margin-top:10px}
 .nv .cab .nv-logo img{margin:0;display:block;filter:brightness(0) invert(1)}
-.nv-ad{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nv-ad{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;overflow:visible}
 .nv .cab .nv-sal{font-family:NvPacifico,cursive;font-size:2rem;line-height:1.35;color:#FFE3A3;opacity:1;margin:8px 0 6px}
 .nv .cab h1{color:#fff;margin-top:2px;font-size:.86rem}
 .nv .cab #sub{color:#C5D3E8}
 .nv .cab .hola{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
 .nv .inst-ban,.nv .rep-ban,.nv .seg,.nv .sgbar,.nv .visita{border-color:transparent}
-.nv header.cab>.nv-nieve{position:absolute;inset:0;z-index:1;pointer-events:none}
+.nv header.cab>.nv-nieve{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none}
 .nv-nieve i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:nvCae linear infinite}
 @keyframes nvCae{to{transform:translate3d(var(--dx),var(--alto,640px),0)}}
 @keyframes nvFoco{50%{opacity:.6}}
