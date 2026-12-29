@@ -1,8 +1,15 @@
 /* Merkalimentos: funciona sin internet y se actualiza sola cuando hay conexión */
-const CACHE = 'merkalimentos-v182';
-const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png', './logo-merkalimentos.svg', './fb/fb-app.js'];
+const CACHE = 'merkalimentos-v183';
+/* La app (index.html) se pide siempre con la misma dirección, './': así el navegador la baja una sola vez aunque
+   al actualizar la pidan a la vez la pantalla y esta copia. Se guarda como './index.html'. */
+const APP = new URL('./', self.location).href;
+const pedirApp = () => fetch(APP, {cache: 'no-cache'});
+const ARCHIVOS = ['./manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png', './logo-merkalimentos.svg', './fb/fb-app.js'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all([
+    c.addAll(ARCHIVOS.map(u => new Request(u, {cache: 'no-cache'}))),
+    pedirApp().then(r => { if (!r.ok) throw new Error('app ' + r.status); return c.put('./index.html', r); })
+  ])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -26,7 +33,8 @@ self.addEventListener('fetch', e => {
   }
   if (e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     /* La app: primero internet (versión más nueva); sin señal, la copia guardada */
-    e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => { const copia = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copia)); return r; })
+    const esApp = url.href.split(/[?#]/)[0] === APP || url.pathname === new URL('./index.html', APP).pathname;
+    e.respondWith((esApp ? pedirApp() : fetch(e.request, {cache: 'no-cache'})).then(r => { if (esApp && r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copia)); } return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }
