@@ -375,7 +375,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li>Los clientes se juntan en grupos por colonias cercanas: de 10 a 15, máximo 20. Cada grupo tiene su color. Verde es que ya compró, gris que no compró y rojo que tiene una entrega atrasada. Una <b>E</b> marca entrega y una <b>N</b> cliente nuevo.</li>
   <li><b>Clientes</b> muestra todos los globos. <b>Grupos</b> muestra un solo círculo por sección con los que faltan; tócalo para abrir esa sección.</li>
   <li><b>Ruta</b> dibuja el camino en orden de número. Con un grupo abierto va por calles, con kilómetros y minutos; sin internet sale en línea recta. <b>Maps</b> abre ese grupo en Google Maps, en tramos de 10.</li>
-  <li>Toca un globo y abajo sale el cliente, con <b>Ir</b>, <b>Vender</b> o <b>Entregar</b>, <b>No compró</b> y WhatsApp. Las flechas ‹ › pasan a otro del grupo. Al atenderlo, pasa solo al siguiente que falta.</li>
+  <li>Toca un globo: brinca mientras está elegido y abajo sale el cliente, con <b>Ir</b>, <b>Vender</b> o <b>Entregar</b>, <b>No compró</b> y WhatsApp. Las flechas ‹ › pasan a otro del grupo. Al atenderlo, pasa solo al siguiente que falta.</li>
   <li><b>Lista</b> muestra a los clientes en renglones. Ahí puedes <b>Mover</b> uno a otro grupo, <b>Volver a armar</b> los grupos y ver a los que no tienen día de visita o ubicación.</li>
   <li>Los grupos y sus cambios se guardan solo en ese celular.</li>
 </ul>
@@ -651,6 +651,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.118.1 · 28 dic 2026</b>: Control de ruta 1 y 2: el globo elegido brinca en el mapa.</li>
   <li><b>0.118.0 · 28 dic 2026</b>: Control de ruta 1, 2 y 3 en el menú; Control de ruta queda como antes.</li>
   <li><b>0.117.0 · 28 dic 2026</b>: Control de ruta: vistas Por sectores y Venta del día.</li>
   <li><b>0.116.0 · 28 dic 2026</b>: Primeros pasos, app del cliente 4.4 y Problemas comunes: instalar en celulares Huawei.</li>
@@ -690,7 +691,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.118.0', MANUAL_FECHA = '28 de diciembre de 2026';
+const MANUAL_VERSION = '0.118.1', MANUAL_FECHA = '28 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
