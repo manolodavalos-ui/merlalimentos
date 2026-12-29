@@ -1,5 +1,5 @@
 /* Merkalimentos: funciona sin internet y se actualiza sola cuando hay conexión */
-const CACHE = 'merkalimentos-v180';
+const CACHE = 'merkalimentos-v181';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png', './logo-merkalimentos.svg', './fb/fb-app.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   }
   if (e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     /* La app: primero internet (versión más nueva); sin señal, la copia guardada */
-    e.respondWith(fetch(e.request).then(r => { const copia = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copia)); return r; })
+    e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => { const copia = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copia)); return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }

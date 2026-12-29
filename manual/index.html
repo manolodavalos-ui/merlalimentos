@@ -369,30 +369,34 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>11. Control de ruta</h2><span class="where">Menú → Control de ruta</span></summary>
 <div class="body">
 <p>En el menú hay cuatro: <b>Control de ruta</b>, el de siempre, y tres propuestas para que las compares: <b>Control de ruta 1</b>, <b>2</b> y <b>3</b>. Todas usan los mismos clientes, ventas y visitas: lo que registras en una se ve en las demás. Cobranza y FS están solo en Control de ruta.</p>
-<h3>Control de ruta 1: mapa por grupos</h3>
+<h3>Control de ruta 1: mapa por secciones</h3>
 <ul>
   <li>El mapa ocupa casi toda la pantalla. Cada cliente es un <b>globo con número que no cambia de tamaño</b> al acercar o alejar.</li>
-  <li>Los clientes se juntan en grupos por colonias cercanas: de 10 a 15, máximo 20. Cada grupo tiene su color. Verde es que ya compró, gris que no compró y rojo que tiene una entrega atrasada. Una <b>E</b> marca entrega y una <b>N</b> cliente nuevo.</li>
-  <li><b>Clientes</b> muestra todos los globos. <b>Grupos</b> muestra un solo círculo por sección con los que faltan; tócalo para abrir esa sección.</li>
-  <li><b>Ruta</b> dibuja el camino en orden de número. Con un grupo abierto va por calles, con kilómetros y minutos; sin internet sale en línea recta. <b>Maps</b> abre ese grupo en Google Maps, en tramos de 10.</li>
-  <li>Toca un globo: brinca mientras está elegido y abajo sale el cliente, con <b>Ir</b>, <b>Vender</b> o <b>Entregar</b>, <b>No compró</b> y WhatsApp. Las flechas ‹ › pasan a otro del grupo. Al atenderlo, pasa solo al siguiente que falta.</li>
-  <li><b>Lista</b> muestra a los clientes en renglones. Ahí puedes <b>Mover</b> uno a otro grupo, <b>Volver a armar</b> los grupos y ver a los que no tienen día de visita o ubicación.</li>
-  <li>Los grupos y sus cambios se guardan solo en ese celular.</li>
+  <li>Los clientes se juntan en secciones por colonias cercanas: de 10 a 15, máximo 20. <b>El color es el de su sección.</b></li>
+  <li>Globo lleno con número: falta atenderlo. Globo blanco: ya lo atendiste; <b>V</b> es venta, <b>P</b> preventa y <b>✕</b> no compró. Junto al globo, <b>E</b> es entrega, <b>!</b> entrega atrasada y <b>N</b> cliente nuevo.</li>
+  <li>Con una sección abierta ves cuánto llevas ahí, con la <b>venta en verde</b> y la <b>preventa en morado</b>, contra su meta. La meta sale de lo que suelen comprar esos clientes; con <b>Cambiar meta</b> pones la tuya. Al llegar, te avisa cuántos clientes faltan y te ofrece pasar a la siguiente sección.</li>
+  <li>Un pedido cuenta como preventa el día que lo levantas y como venta el día que lo entregas. Si pasan las dos cosas el mismo día, cuenta solo como venta.</li>
+  <li><b>Ver por sección</b> junta todas: venta, preventa, los que faltan y lo de la semana pasada con esos mismos clientes.</li>
+  <li><b>Clientes</b> muestra todos los globos. <b>Secciones</b> muestra un solo círculo por sección con los que faltan y lo que lleva; tócalo para abrir esa sección.</li>
+  <li><b>Ruta</b> dibuja el camino en orden de número. Con una sección abierta va por calles, con kilómetros y minutos; sin internet sale en línea recta. <b>Maps</b> abre esa sección en Google Maps, en tramos de 10.</li>
+  <li>Toca un globo: brinca mientras está elegido y abajo sale el cliente, con <b>Vender</b> o <b>Entregar</b>, <b>Preventa</b>, <b>Ir</b>, <b>No compró</b> y WhatsApp. Las flechas ‹ › pasan a otro de la sección. Al atenderlo, pasa solo al siguiente que falta.</li>
+  <li><b>Lista</b> muestra a los clientes en renglones. Ahí puedes <b>Mover</b> uno a otra sección, <b>Volver a armar</b> las secciones y ver a los que no tienen día de visita o ubicación.</li>
+  <li>Las secciones y metas que acomodas se repiten el mismo día de la semana siguiente. Se guardan solo en ese celular.</li>
 </ul>
 <h3>Control de ruta 2: un cliente a la vez</h3>
 <ul>
-  <li>Muestra solo al cliente que sigue, con su mapa, la distancia, su última compra y botones grandes. Va grupo por grupo.</li>
+  <li>Muestra solo al cliente que sigue, con su mapa, la distancia, su última compra y botones grandes. Va sección por sección y arriba llevas la venta y la preventa del día.</li>
   <li>Al vender o marcar <b>No compró</b>, sale el siguiente. <b>Para después</b> lo manda al final de la ruta, sin perderlo.</li>
   <li>Desliza la ficha o usa ‹ › para cambiar. <b>El más cercano</b> busca al pendiente más próximo a ti y <b>Ver todos</b> abre la lista.</li>
 </ul>
 <h3>Control de ruta 3: venta del día</h3>
 <ul>
-  <li>Arriba ves lo vendido hoy contra lo que suelen comprar los clientes de hoy (promedio de sus últimas 4 compras) y cuánto falta por vender.</li>
+  <li>Arriba ves la venta y la preventa de hoy contra lo que suelen comprar los clientes de hoy (promedio de sus últimas 4 compras) y cuánto falta por vender.</li>
   <li><b>Por atender</b>: los que faltan hoy. Primero entregas, luego nuevos y en riesgo, y después los que más compran.</li>
   <li><b>Nuevos</b>: dados de alta en los últimos 30 días que todavía no llegan a 3 compras. Avisa si pasan más de 7 días sin su primera compra y si les falta día de visita o ubicación.</li>
   <li><b>En riesgo</b>: clientes de toda la cartera que ya pasaron su tiempo normal de compra. Por ejemplo, compra cada 7 días y lleva 16. También los que nunca han comprado.</li>
   <li><b>No compraron</b> y <b>Atendidos</b>: lo que ya pasó hoy.</li>
-  <li>Cada cliente trae sus botones: <b>Vender</b>, <b>Entregar</b>, <b>No compró</b>, <b>WhatsApp</b>, <b>Poner día</b> y <b>+ Ruta de hoy</b> para agregar a uno que no tocaba.</li>
+  <li>Cada cliente trae sus botones: <b>Vender</b>, <b>Preventa</b>, <b>Entregar</b>, <b>No compró</b>, <b>WhatsApp</b>, <b>Poner día</b> y <b>+ Ruta de hoy</b> para agregar a uno que no tocaba.</li>
   <li><b>Terminé</b> pasa a la ruta de mañana a los que faltaron.</li>
 </ul>
 <h3>Control de ruta (el de siempre)</h3>
@@ -651,6 +655,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.119.0 · 28 dic 2026</b>: Control de ruta 1, 2 y 3: secciones por color, venta y preventa por sección, metas y resumen.</li>
   <li><b>0.118.1 · 28 dic 2026</b>: Control de ruta 1 y 2: el globo elegido brinca en el mapa.</li>
   <li><b>0.118.0 · 28 dic 2026</b>: Control de ruta 1, 2 y 3 en el menú; Control de ruta queda como antes.</li>
   <li><b>0.117.0 · 28 dic 2026</b>: Control de ruta: vistas Por sectores y Venta del día.</li>
@@ -691,7 +696,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.118.1', MANUAL_FECHA = '28 de diciembre de 2026';
+const MANUAL_VERSION = '0.119.0', MANUAL_FECHA = '28 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
