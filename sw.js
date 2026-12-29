@@ -1,9 +1,16 @@
 /* Merkalimentos: funciona sin internet y se actualiza sola cuando hay conexión */
-const CACHE = 'merkalimentos-v183';
+const CACHE = 'merkalimentos-v184';
 /* La app (index.html) se pide siempre con la misma dirección, './': así el navegador la baja una sola vez aunque
    al actualizar la pidan a la vez la pantalla y esta copia. Se guarda como './index.html'. */
 const APP = new URL('./', self.location).href;
 const pedirApp = () => fetch(APP, {cache: 'no-cache'});
+const ESPERA = 6000;
+const bajarApp = () => pedirApp().then(async r => {
+  if (!r.ok) throw new Error('app ' + r.status);
+  const todo = await r.blob(), hacer = () => new Response(todo, {headers: {'Content-Type': 'text/html; charset=utf-8'}});
+  try { await (await caches.open(CACHE)).put('./index.html', hacer()); } catch (_) {}
+  return hacer();
+});
 const ARCHIVOS = ['./manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png', './logo-merkalimentos.svg', './fb/fb-app.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all([
@@ -32,10 +39,15 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    /* La app: primero internet (versión más nueva); sin señal, la copia guardada */
+    /* La app: primero internet (versión más nueva). Se entrega solo cuando bajó completa: antes, con señal débil,
+       quedaba a medias en el inicio de sesión y no respondía. Si tarda más de ESPERA o falla, abre la copia guardada */
     const esApp = url.href.split(/[?#]/)[0] === APP || url.pathname === new URL('./index.html', APP).pathname;
-    e.respondWith((esApp ? pedirApp() : fetch(e.request, {cache: 'no-cache'})).then(r => { if (esApp && r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copia)); } return r; })
-      .catch(() => caches.match('./index.html')));
+    if (!esApp) { e.respondWith(fetch(e.request, {cache: 'no-cache'}).catch(() => caches.match('./index.html'))); return; }
+    const nueva = bajarApp();
+    e.waitUntil(nueva.catch(() => {}));   /* si se abrió la copia, la versión nueva se termina de bajar para la próxima vez */
+    e.respondWith(caches.match('./index.html').then(copia => copia
+      ? Promise.race([nueva, new Promise(ok => setTimeout(() => ok(copia), ESPERA))]).catch(() => copia)
+      : nueva));
     return;
   }
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const copia = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); return res; })));
