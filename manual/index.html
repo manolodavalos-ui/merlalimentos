@@ -368,17 +368,24 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <details class="sec" id="ruta" data-r="adm ger pre cho ven">
 <summary><h2>11. Control de ruta</h2><span class="where">Menú → Control de ruta</span></summary>
 <div class="body">
-<p>Arriba eliges cómo trabajar: <b>Actual</b>, <b>Por sectores</b> o <b>Venta del día</b>. La app recuerda la última que usaste en ese celular. Cobranza y FS se abren desde Actual.</p>
-<h3>Por sectores</h3>
+<p>En el menú hay cuatro: <b>Control de ruta</b>, el de siempre, y tres propuestas para que las compares: <b>Control de ruta 1</b>, <b>2</b> y <b>3</b>. Todas usan los mismos clientes, ventas y visitas: lo que registras en una se ve en las demás. Cobranza y FS están solo en Control de ruta.</p>
+<h3>Control de ruta 1: mapa por grupos</h3>
 <ul>
-  <li>Junta a los clientes del día por colonias cercanas: de 10 a 15 por sector, máximo 20. Si una zona queda lejos de las demás, forma un sector más chico.</li>
-  <li>Se abre un sector a la vez: su mapa, su avance, su venta y sus clientes, primero los que faltan. <b>Siguiente</b> y <b>Ruta</b> solo toman en cuenta ese sector.</li>
-  <li>Al terminar aparece <b>Sector completo</b> con el botón para pasar al siguiente. Si cambias antes, la app te dice a quién dejas pendiente.</li>
-  <li><b>General</b> muestra todos los sectores en el mapa con su avance. Toca uno para abrirlo.</li>
-  <li><b>Mover</b> pasa un cliente a otro sector. <b>Volver a armar</b> los agrupa de nuevo y borra los cambios hechos a mano. Los sectores y sus cambios se guardan solo en ese celular.</li>
-  <li>Un cliente sin ubicación se acomoda por su colonia. Si tampoco se puede así, sale en <b>Sin ubicación</b>. Los que no tienen día de visita no entran a ningún sector: abajo sale un aviso para ponerles su día.</li>
+  <li>El mapa ocupa casi toda la pantalla. Cada cliente es un <b>globo con número que no cambia de tamaño</b> al acercar o alejar.</li>
+  <li>Los clientes se juntan en grupos por colonias cercanas: de 10 a 15, máximo 20. Cada grupo tiene su color. Verde es que ya compró, gris que no compró y rojo que tiene una entrega atrasada. Una <b>E</b> marca entrega y una <b>N</b> cliente nuevo.</li>
+  <li><b>Clientes</b> muestra todos los globos. <b>Grupos</b> muestra un solo círculo por sección con los que faltan; tócalo para abrir esa sección.</li>
+  <li><b>Ruta</b> dibuja el camino en orden de número. Con un grupo abierto va por calles, con kilómetros y minutos; sin internet sale en línea recta. <b>Maps</b> abre ese grupo en Google Maps, en tramos de 10.</li>
+  <li>Toca un globo y abajo sale el cliente, con <b>Ir</b>, <b>Vender</b> o <b>Entregar</b>, <b>No compró</b> y WhatsApp. Las flechas ‹ › pasan a otro del grupo. Al atenderlo, pasa solo al siguiente que falta.</li>
+  <li><b>Lista</b> muestra a los clientes en renglones. Ahí puedes <b>Mover</b> uno a otro grupo, <b>Volver a armar</b> los grupos y ver a los que no tienen día de visita o ubicación.</li>
+  <li>Los grupos y sus cambios se guardan solo en ese celular.</li>
 </ul>
-<h3>Venta del día</h3>
+<h3>Control de ruta 2: un cliente a la vez</h3>
+<ul>
+  <li>Muestra solo al cliente que sigue, con su mapa, la distancia, su última compra y botones grandes. Va grupo por grupo.</li>
+  <li>Al vender o marcar <b>No compró</b>, sale el siguiente. <b>Para después</b> lo manda al final de la ruta, sin perderlo.</li>
+  <li>Desliza la ficha o usa ‹ › para cambiar. <b>El más cercano</b> busca al pendiente más próximo a ti y <b>Ver todos</b> abre la lista.</li>
+</ul>
+<h3>Control de ruta 3: venta del día</h3>
 <ul>
   <li>Arriba ves lo vendido hoy contra lo que suelen comprar los clientes de hoy (promedio de sus últimas 4 compras) y cuánto falta por vender.</li>
   <li><b>Por atender</b>: los que faltan hoy. Primero entregas, luego nuevos y en riesgo, y después los que más compran.</li>
@@ -388,7 +395,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
   <li>Cada cliente trae sus botones: <b>Vender</b>, <b>Entregar</b>, <b>No compró</b>, <b>WhatsApp</b>, <b>Poner día</b> y <b>+ Ruta de hoy</b> para agregar a uno que no tocaba.</li>
   <li><b>Terminé</b> pasa a la ruta de mañana a los que faltaron.</li>
 </ul>
-<h3>Actual</h3>
+<h3>Control de ruta (el de siempre)</h3>
 <ul>
   <li>Mapa con los clientes del día. Colores por estado: por visitar, compró, sin compra, entregado. Marca de saldo si debe.</li>
   <li>Incluye entregas programadas aunque el cliente sea de otro día o de FS, pendientes de ayer y clientes fuera de ruta.</li>
@@ -644,6 +651,7 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 <summary><h2>Historial del manual</h2><span class="where">Qué se actualizó y cuándo</span></summary>
 <div class="body">
 <ul id="hist">
+  <li><b>0.118.0 · 28 dic 2026</b>: Control de ruta 1, 2 y 3 en el menú; Control de ruta queda como antes.</li>
   <li><b>0.117.0 · 28 dic 2026</b>: Control de ruta: vistas Por sectores y Venta del día.</li>
   <li><b>0.116.0 · 28 dic 2026</b>: Primeros pasos, app del cliente 4.4 y Problemas comunes: instalar en celulares Huawei.</li>
   <li><b>0.115.0 · 27 dic 2026</b>: Informes: comparación con barras animadas, resumen en palabras, quién subió y quién bajó, y flechas para cambiar de semana o mes.</li>
@@ -682,14 +690,14 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;margin-top:20px}
 
 <script>
 /* Versión de la app a la que corresponde este manual. Actualízala en cada versión nueva. */
-const MANUAL_VERSION = '0.117.0', MANUAL_FECHA = '28 de diciembre de 2026';
+const MANUAL_VERSION = '0.118.0', MANUAL_FECHA = '28 de diciembre de 2026';
 const ROLES = {adm:'Administrador', ger:'Gerente', pre:'Preventa', cho:'Chofer', enc:'Encargado', ayu:'Ayudante', alm:'Almacén', ven:'Vendedor'};
 const ORDEN = ['adm','ger','pre','cho','enc','ayu','alm','ven'];
 /* Igual que PERMISOS en index.html */
 const MATRIZ = [
   ['Turno','turno','adm ger cho enc ayu ven'], ['Venta','venta','adm ger cho enc ayu ven'], ['Preventa','preventa','adm ger pre cho ven'],
   ['Cotizar','cotizar','adm ger pre enc ven'], ['Recibos','recibos','adm ger pre cho enc ayu ven'], ['Productos','productos','adm ger enc alm ven'],
-  ['Catálogo','catalogo','adm ger pre enc ven'], ['Clientes','clientes','adm ger pre cho enc ayu ven'], ['Control de ruta','ruta','adm ger pre cho ven'], ['Marketing','marketing','adm ger pre'],
+  ['Catálogo','catalogo','adm ger pre enc ven'], ['Clientes','clientes','adm ger pre cho enc ayu ven'], ['Control de ruta, 1, 2 y 3','ruta','adm ger pre cho ven'], ['Marketing','marketing','adm ger pre'],
   ['Créditos y cobranza','creditos','adm ger pre cho enc ven'], ['Geocerca','geocerca','adm ger'], ['Proveedores','proveedores','adm ger'],
   ['Inventario','inventario','adm ger cho enc alm ven'], ['Compras','compras','adm ger alm ven'], ['Informes','informes','adm ger'],
   ['Empleados','empleados','adm'], ['Mis tiendas','tiendas','adm ger enc'], ['Dispositivos y Backoffice','proximos','adm ger'], ['Configuración','config','adm']
