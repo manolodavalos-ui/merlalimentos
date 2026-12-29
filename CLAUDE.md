@@ -11,3 +11,5 @@ App de venta (index.html), backoffice web (admin/), catálogo de clientes (catal
    en "Historial del manual". Si cambian permisos (`PERMISOS` o `ACC_ROL` en index.html), actualiza `MATRIZ`/`ACC`
    del manual y los `data-r` de los apartados. Si la función es solo para ciertos roles, márcala con `data-r` y la etiqueta `.only`.
 4. Cambios del backoffice web (admin/) o del catálogo de clientes también se reflejan en su apartado del manual.
+5. index.html es un solo script: dos funciones con el mismo nombre se pisan sin avisar (así dejó de abrir Recibos en 0.118.0).
+   Antes de publicar, esto no debe imprimir nada: `grep -oP '^(async )?function \K\w+(?=\()' index.html | sort | uniq -d`
