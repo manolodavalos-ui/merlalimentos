@@ -1,5 +1,5 @@
 /* Merkalimentos: funciona sin internet y se actualiza sola cuando hay conexión */
-const CACHE = 'merkalimentos-v184';
+const CACHE = 'merkalimentos-v185';
 /* La app (index.html) se pide siempre con la misma dirección, './': así el navegador la baja una sola vez aunque
    al actualizar la pidan a la vez la pantalla y esta copia. Se guarda como './index.html'. */
 const APP = new URL('./', self.location).href;
