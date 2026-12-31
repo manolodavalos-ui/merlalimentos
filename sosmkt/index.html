@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#B42318">
+<title>sosmkt · Rescate de Merkalimentos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--rojo:#B42318;--tinta:#1f2430;--gris:#5b6270;--linea:#dfe2e8;--fondo:#f5f6f8}
+*{box-sizing:border-box} body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 system-ui,Roboto,sans-serif}
+header{background:var(--rojo);color:#fff;padding:18px 16px} header h1{margin:0;font-size:24px} header p{margin:2px 0 0;font-size:15px}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px} section{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 8px} p{margin:0 0 10px} .g{color:var(--gris);font-size:15px} .grande{font-size:26px;font-weight:700;margin:0}
+button,a.b{display:block;width:100%;min-height:50px;border:0;border-radius:12px;padding:12px;font:600 17px system-ui,Roboto,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-top:10px;background:var(--rojo);color:#fff}
+.s{background:#fff!important;color:var(--tinta)!important;border:1.5px solid #9aa1ae!important} button:disabled{opacity:.5} button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.v{border-top:1px solid var(--linea);padding:12px 0} .v:first-child{border-top:0;padding-top:0} .v b{font-size:18px} .tag{display:inline-block;background:#e7f5ec;color:#14613a;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:600}
+.aviso{border-radius:12px;padding:12px;margin-bottom:14px;background:#fff4e5;border:1px solid #f0c98b} .aviso.ok{background:#e7f5ec;border-color:#9ed3b4}
+label{display:block;font-size:15px;margin-top:8px} input{width:100%;min-height:48px;font-size:18px;padding:8px 12px;border:1.5px solid #9aa1ae;border-radius:10px}
+dialog{border:0;border-radius:16px;padding:18px;max-width:420px;width:calc(100% - 32px)} dialog::backdrop{background:rgba(0,0,0,.5)} ol{margin:0;padding-left:22px}
+</style>
+</head>
+<body>
+<header><h1>sosmkt</h1><p>Rescate de Merkalimentos<span id="eq"></span></p></header>
+<main>
+  <div id="aviso" role="status" aria-live="polite"></div>
+  <section><h2>Versión que se abre en este celular</h2><p class="grande" id="act">…</p><p class="g" id="actNota"></p><div id="actBot"></div><a class="b s" href="../?app=1">Abrir Merkalimentos</a></section>
+  <section><h2>Versiones guardadas</h2><div id="lista"><p class="g">Revisando…</p></div></section>
+  <section><h2>Respaldo</h2><p class="g">Guarda en un archivo los datos de este celular, aunque Merkalimentos no abra. Trae datos de clientes: guárdalo en un lugar seguro.</p><button id="resp" class="s">Sacar respaldo</button></section>
+  <section><h2>Antes de regresar</h2><ol class="g"><li>Regresar cambia la app, no los datos: tus ventas no se borran.</li><li>Si los saldos o existencias están mal, regresar no los corrige. Saca un respaldo y pide ayuda.</li><li>No borres los datos del navegador ni desinstales Merkalimentos.</li></ol></section>
+  <p class="g" id="pie"></p>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+'use strict';
+/* sosmkt solo LEE los datos de la app (ventas, clientes). Lo único que escribe es qué versión abrir. */
+const $ = id => document.getElementById(id), RAIZ = new URL('../', location.href).href, VERS = 'mkt-versiones', clave = x => new URL('./__v/' + x, RAIZ).href;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = (k, d) => { try{ const v = localStorage.getItem('mk_' + k); return v ? JSON.parse(v) : d; }catch(_){ return d; } };
+const leer = async (k, d) => { try{ const r = await (await caches.open(VERS)).match(clave(k)); return r ? await r.json() : d; }catch(_){ return d; } };
+const fecha = f => new Date(f).toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'});
+const avisar = (t, ok) => { $('aviso').innerHTML = t ? `<div class="aviso${ok ? ' ok' : ''}">${t}</div>` : ''; if(t) scrollTo(0, 0); };
+const registro = async () => (await navigator.serviceWorker.getRegistrations()).find(r => r.scope === RAIZ);
+/* ¿La app instalada ya sabe guardar y fijar versiones? */
+async function lista_(){
+  const r = await registro().catch(() => null); if(!r || !r.active) return false;
+  return new Promise(ok => { const c = new MessageChannel(), t = setTimeout(() => ok(false), 4000); c.port1.onmessage = () => { clearTimeout(t); ok(true); }; try{ r.active.postMessage({sos:'estado'}, [c.port2]); }catch(_){ ok(false); } });
+}
+async function versionNueva(){
+  try{ for(const k of (await caches.keys()).filter(k => k.startsWith('merkalimentos-v')).sort().reverse()){ const r = await (await caches.open(k)).match(RAIZ + 'index.html'); if(r) return ((await r.text()).match(/const APP_VERSION = '([\d.]+)'/) || [])[1] || null; } }catch(_){} return null;
+}
+/* Abre la base sin crearla ni cambiarla */
+const abrirBase = () => new Promise(ok => { let q; try{ q = indexedDB.open('merkalimentos'); }catch(_){ return ok(null); }
+  q.onupgradeneeded = () => { try{ q.transaction.abort(); }catch(_){} }; q.onsuccess = () => ok(q.result); q.onerror = e => { e.preventDefault(); ok(null); }; setTimeout(() => ok(null), 15000); });
+async function pintar(){
+  const cfg = ls('config', {}), [fija, vs, nueva] = [await leer('fija', null), await leer('lista', []), await versionNueva()];
+  const soporta = vs.length > 0 || await lista_();   /* si ya hay versiones guardadas, el celular ya está preparado: no depende de que la app conteste */
+  const act = fija ? fija.v : nueva; vs.sort((a, b) => b.f.localeCompare(a.f));
+  $('eq').textContent = cfg.dispositivo ? ' · ' + cfg.dispositivo : ''; $('act').textContent = act || 'No encontrada';
+  const cola = Object.values(ls('syncCola', {}) || {}).reduce((s, o) => s + Object.keys(o || {}).length, 0);
+  $('actNota').innerHTML = (fija ? '<b>Fija:</b> no se actualiza sola.' : 'Se actualiza sola cuando hay internet.') + (cola ? ` Hay ${cola} cambios sin subir a la nube.` : '');
+  $('actBot').innerHTML = !soporta ? '' : fija ? '<button id="soltar">Volver a la versión más nueva</button>' : act && vs.some(x => x.v === act) ? `<button class="s" id="quedar">No actualizar: quedarme en la ${esc(act)}</button>` : '';
+  if($('soltar')) $('soltar').onclick = () => preguntar('Volver a la versión más nueva', `<p>Merkalimentos volverá a actualizarse sola. Hazlo cuando te avisen que la falla ya está corregida.</p>`, 'Volver a la nueva', async () => { await (await caches.open(VERS)).delete(clave('fija')); listo('Listo. Merkalimentos abrirá la versión más nueva.'); });
+  if($('quedar')) $('quedar').onclick = () => fijar(act);
+  if(!soporta){ $('lista').innerHTML = `<p>Falta preparar este celular. Con internet, toca <b>Preparar</b>.</p><button id="prep">Preparar</button>`; $('prep').onclick = preparar; return; }
+  $('lista').innerHTML = vs.map(x => `<div class="v"><b>${esc(x.v)}</b> ${x.v === act ? '<span class="tag">Se abre ahora</span>' : ''}<div class="g">Guardada el ${fecha(x.f)}${x.dias ? ` · usada ${x.dias} día${x.dias > 1 ? 's' : ''}` : ' · sin usar'}</div>${x.v === act ? '' : `<button data-v="${esc(x.v)}">Usar la ${esc(x.v)}</button>`}</div>`).join('')
+    + (vs.length < 2 ? '<p class="g">Todavía no hay una anterior. Se guardará sola la próxima vez que Merkalimentos se actualice.</p>' : '');
+  $('lista').querySelectorAll('[data-v]').forEach(b => b.onclick = () => fijar(b.dataset.v));
+}
+function preguntar(tit, txt, ok, fn){
+  const d = $('dlg'); d.innerHTML = `<h2>${tit}</h2>${txt}<p id="dErr" role="alert" style="color:var(--rojo)"></p><button id="dSi">${ok}</button><button class="s" id="dNo">Cancelar</button>`; d.showModal();
+  $('dNo').onclick = () => d.close(); $('dSi').onclick = async () => { $('dSi').disabled = true; try{ const e = await fn(); if(e) $('dErr').textContent = e; else d.close(); }catch(x){ $('dErr').textContent = 'No se pudo: ' + (x.message || x); } if($('dSi')) $('dSi').disabled = false; };
+}
+const listo = t => { avisar(`<b>${t}</b><br>Cierra Merkalimentos por completo y vuelve a abrirla para ver el cambio.`, true); return pintar(); };
+function fijar(v){
+  preguntar(`Usar la versión ${esc(v)}`, `<p>Merkalimentos abrirá la <b>${esc(v)}</b> y no se actualizará sola en este celular hasta que toques <b>Volver a la versión más nueva</b>.</p><p>Tus ventas no se borran. Si puedes, saca antes un respaldo.</p>`, `Usar la ${esc(v)}`, async () => {
+    const c = await caches.open(VERS), r = await c.match(clave(v)); if(!r) return 'Esa versión ya no está guardada.';
+    const t = await r.text(); if(!/<\/html>\s*$/.test(t)) return 'La copia guardada está incompleta.';
+    const pide = +(t.match(/indexedDB\.open\('merkalimentos', (\d+)\)/) || [])[1] || 0, db = await abrirBase(), tiene = db ? db.version : 0; if(db) db.close();
+    if(pide && tiene > pide) return 'Esa versión es demasiado vieja para los datos de este celular. Elige otra o pide ayuda.';
+    await c.put(clave('fija'), new Response(JSON.stringify({v, f:new Date().toISOString()}))); await listo(`Listo. Este celular usará la ${esc(v)}.`);
+  });
+}
+async function preparar(){
+  $('prep').disabled = true; $('prep').textContent = 'Preparando…';
+  try{
+    let r = await registro(); if(r) await r.update(); else r = await navigator.serviceWorker.register('../sw.js', {scope:'../'});
+    const n = r.installing || r.waiting; if(n) await new Promise((ok, mal) => { const t = setTimeout(() => mal(new Error('tardó demasiado')), 90000); const h = () => { if(n.state === 'activated'){ clearTimeout(t); ok(); } if(n.state === 'redundant'){ clearTimeout(t); mal(new Error('no se completó la descarga')); } }; n.onstatechange = h; h(); });
+    if(!await lista_()) throw new Error('la versión nueva aún no está disponible'); avisar('<b>Este celular ya está preparado ✓</b>', true);
+  }catch(x){ avisar('No se pudo preparar: ' + esc(x.message || x) + '. Revisa el internet e inténtalo otra vez.'); }
+  pintar();
+}
+/* ===== Respaldo: mismo formato que el de Merkalimentos, para poder restaurarlo ahí ===== */
+const hashPin = async (u, p) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mk|' + String(u).toLowerCase() + '|' + p)))].map(x => x.toString(16).padStart(2, '0')).join('');
+$('resp').onclick = () => {
+  const us = (ls('users', []) || []).filter(u => ['admin', 'gerente'].includes(u.rol) && u.activo !== false);
+  preguntar('Sacar respaldo', us.length ? '<p>Escribe el PIN de un administrador o gerente.</p><label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label>' : '<p>No se encontraron usuarios en este celular. Se guardará lo que se pueda leer.</p>', 'Sacar respaldo', async () => {
+    if(us.length){ const p = $('pin').value.trim(); let ok = false; for(const u of us) if(u.ph ? u.ph === await hashPin(u.usuario, p) : u.pin === p) ok = true; if(!ok) return 'PIN incorrecto.'; }
+    const store = {}, malos = [], db = {}, T = ['recibos','pedidos','cotizaciones','abonos','movimientos','compras','conteos','egresos','visitas'], base = await abrirBase();
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k.startsWith('mk_') || k === 'mk_session') continue; try{ store[k.slice(3)] = JSON.parse(localStorage.getItem(k)); }catch(_){ malos.push(k.slice(3)); } }
+    for(const t of T){ try{ if(!base || !base.objectStoreNames.contains(t)) throw 0; db[t] = await new Promise((ok, mal) => { const q = base.transaction(t).objectStore(t).getAll(); q.onsuccess = () => ok(q.result); q.onerror = () => mal(q.error); }); }catch(_){ db[t] = Array.isArray(store[t]) ? store[t] : []; malos.push(t); } }
+    if(base) base.close();
+    const d = new Date(), z = n => String(n).padStart(2, '0'), disp = (store.config || {}).dispositivo || '', nombre = `Respaldo Merkalimentos ${disp} ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}${z(d.getMinutes())} sosmkt.json`.replace(/\s+/g, ' ');
+    const fija = await leer('fija', null), b = new Blob([JSON.stringify({app:'merkalimentos', version:fija ? fija.v : await versionNueva() || '', creado:d.toISOString(), dispositivo:disp, store, db})], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    avisar(`<b>${malos.length ? '⚠ Respaldo incompleto' : 'Respaldo guardado en Descargas ✓'}</b><br>${esc(nombre)}<br>${db.recibos.length} ventas, ${db.abonos.length} abonos, ${(store.clientes || []).length} clientes.${malos.length ? '<br>No se pudo leer: ' + esc(malos.join(', ')) + '. Pide ayuda antes de seguir.' : ''}`, !malos.length);
+  });
+};
+(async () => {
+  if(!('serviceWorker' in navigator) || !('caches' in window)){ avisar('Este navegador no permite usar sosmkt. Ábrelo en Chrome.'); return; }
+  /* sin esperar: con mala señal el navegador puede tardar mucho y los botones deben salir de inmediato */
+  const pie = async () => { $('pie').textContent = 'sosmkt 1.0 · ' + ((await caches.has('sosmkt-v1')) && navigator.serviceWorker.controller ? 'funciona sin internet ✓' : 'preparando para funcionar sin internet…'); };
+  navigator.serviceWorker.addEventListener('controllerchange', pie); navigator.serviceWorker.register('sw.js').catch(() => {}).then(pie); pie();
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(_){}
+  await pintar();
+})();
+</script>
+</body>
+</html>
+<!-- sosmkt completo -->
